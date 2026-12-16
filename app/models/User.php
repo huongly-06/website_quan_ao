@@ -1,0 +1,154 @@
+<?php
+// Model xu ly tai khoan nguoi dung
+class User
+{
+    private $conn;
+
+    // Nhan ket noi database
+    public function __construct($conn)
+    {
+        $this->conn = $conn;
+    }
+
+    // Tim nguoi dung theo email
+    public function findByEmail($email)
+    {
+        $sql = "SELECT * FROM nguoi_dung
+                WHERE email = ?";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_assoc();
+    }
+
+    // Tim nguoi dung theo ID
+    public function findById($id)
+    {
+        $sql = "SELECT * FROM nguoi_dung
+                WHERE ma_nguoi_dung = ?";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_assoc();
+    }
+
+    // Dang ky tai khoan
+    public function register($email, $password, $name, $phone)
+    {
+        $email = trim($email);
+        $name = trim($name);
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+            || $name == "" || strlen($password) < 8) {
+            return false;
+        }
+
+        // Kiem tra email da ton tai
+        if ($this->findByEmail($email)) {
+            return false;
+        }
+
+        // Ma hoa mat khau
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
+        $sql = "INSERT INTO nguoi_dung
+                (email, mat_khau_hash, ho_ten, so_dien_thoai)
+                VALUES (?, ?, ?, ?)";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param(
+            "ssss",
+            $email,
+            $hash,
+            $name,
+            $phone
+        );
+
+        return $stmt->execute();
+    }
+
+    // Kiem tra dang nhap
+    public function login($email, $password)
+    {
+        $user = $this->findByEmail($email);
+
+        if (!$user) {
+            return false;
+        }
+
+        // Kiem tra tai khoan bi khoa
+        if ($user['trang_thai'] != 1) {
+            return false;
+        }
+
+        // Kiem tra mat khau
+        if (password_verify(
+            $password,
+            $user['mat_khau_hash']
+        )) {
+            unset($user['mat_khau_hash']);
+            unset($user['token_dat_lai_mat_khau']);
+            return $user;
+        }
+
+        return false;
+    }
+
+    // Cap nhat thong tin ca nhan
+    public function updateProfile($id, $name, $phone)
+    {
+        $name = trim($name);
+
+        if ($name == "") {
+            return false;
+        }
+
+        $sql = "UPDATE nguoi_dung
+                SET ho_ten = ?, so_dien_thoai = ?
+                WHERE ma_nguoi_dung = ?";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("ssi", $name, $phone, $id);
+
+        return $stmt->execute();
+    }
+
+    // Doi mat khau
+    public function changePassword($id, $oldPass, $newPass)
+    {
+        $user = $this->findById($id);
+
+        if (!$user) {
+            return false;
+        }
+
+        // Kiem tra mat khau cu
+        if (!password_verify(
+            $oldPass,
+            $user['mat_khau_hash']
+        )) {
+            return false;
+        }
+
+        if (strlen($newPass) < 8) {
+            return false;
+        }
+
+        // Ma hoa mat khau moi
+        $hash = password_hash($newPass, PASSWORD_DEFAULT);
+
+        $sql = "UPDATE nguoi_dung
+                SET mat_khau_hash = ?
+                WHERE ma_nguoi_dung = ?";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("si", $hash, $id);
+
+        return $stmt->execute();
+    }
+}
+?>
