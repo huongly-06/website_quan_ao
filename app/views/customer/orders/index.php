@@ -110,6 +110,7 @@
             <th>Phương thức thanh toán</th>
             <th>Trạng thái thanh toán</th>
             <th>Trạng thái đơn hàng</th>
+            <th>Thao tác</th>
         </tr>
 
         <?php
@@ -119,6 +120,13 @@
         foreach ($danhSachDonHang as $row) {
 
         ?>
+
+        <td>
+            <a href="index.php?page_layout=chitiet_donhang&id=<?php echo $row['ma_don_hang']; ?>"
+            style="color: blue; text-decoration: none;">
+                Xem chi tiết
+            </a>
+        </td>
 
         <tr>
 

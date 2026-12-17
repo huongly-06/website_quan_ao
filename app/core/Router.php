@@ -90,6 +90,14 @@ class Router
                 $controller->thanhCong();
                 break;
 
+            case 'chitiet_donhang':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->chiTiet($conn);
+                break;
+
             default:
                 http_response_code(404);
                 echo "Không tìm thấy trang";

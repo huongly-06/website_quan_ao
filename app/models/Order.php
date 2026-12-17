@@ -347,4 +347,46 @@ class Order extends Model
 
         return $this->layDanhSach($sql);
     }
+
+    public function layDonHang($maDonHang, $maNguoiDung)
+    {
+        $maDonHang = (int)$maDonHang;
+        $maNguoiDung = (int)$maNguoiDung;
+
+        $sql = "SELECT *
+                FROM don_hang
+                WHERE ma_don_hang = $maDonHang
+                AND ma_nguoi_dung = $maNguoiDung";
+
+        $result = $this->truyVan($sql);
+
+        return mysqli_fetch_assoc($result);
+    }
+
+    public function layChiTietDonHang($maDonHang, $maNguoiDung)
+    {
+        $maDonHang = (int)$maDonHang;
+        $maNguoiDung = (int)$maNguoiDung;
+
+        $sql = "SELECT
+                    ct.ten_san_pham,
+                    ct.ma_sku,
+                    ct.ten_kich_thuoc,
+                    ct.ten_mau_sac,
+                    ct.so_luong,
+                    ct.don_gia,
+                    ct.thanh_tien
+
+                FROM chi_tiet_don_hang ct
+
+                JOIN don_hang dh
+                    ON ct.ma_don_hang = dh.ma_don_hang
+
+                WHERE ct.ma_don_hang = $maDonHang
+                    AND dh.ma_nguoi_dung = $maNguoiDung
+
+                ORDER BY ct.ma_chi_tiet_don_hang ASC";
+
+        return $this->layDanhSach($sql);
+    }
 }

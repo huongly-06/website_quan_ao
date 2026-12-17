@@ -223,4 +223,55 @@ class OrderController extends Controller
             'danhSachDonHang' => $danhSachDonHang
         ]);
     }
+
+    public function chiTiet($conn)
+    {
+        // Kiểm tra đăng nhập
+        if (!isset($_SESSION['ma_nguoi_dung'])) {
+            $this->redirect('index.php?page_layout=dangnhap');
+        }
+
+        // Lấy mã người dùng
+        $maNguoiDung = $_SESSION['ma_nguoi_dung'];
+
+        // Lấy mã đơn hàng từ URL
+        $maDonHang = filter_var(
+            $_GET['id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        // Kiểm tra mã đơn hàng
+        if ($maDonHang <= 0) {
+            $this->redirect('index.php?page_layout=donhang');
+        }
+
+        // Khởi tạo Model
+        $order = new Order($conn);
+
+        // Lấy thông tin đơn hàng
+        $donHang = $order->layDonHang(
+            $maDonHang,
+            $maNguoiDung
+        );
+
+        // Kiểm tra đơn hàng có tồn tại không
+        if (!$donHang) {
+            http_response_code(404);
+
+            echo "Không tìm thấy đơn hàng";
+            return;
+        }
+
+        // Lấy chi tiết sản phẩm
+        $chiTiet = $order->layChiTietDonHang(
+            $maDonHang,
+            $maNguoiDung
+        );
+
+        // Truyền dữ liệu sang View
+        $this->view('customer/orders/detail', [
+            'donHang' => $donHang,
+            'chiTiet' => $chiTiet
+        ]);
+    }
 }
