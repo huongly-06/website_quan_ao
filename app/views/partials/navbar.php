@@ -10,6 +10,9 @@
         <a href="<?= $baseUrl ?>/public/index.php">
             Trang chủ
         </a>
+        <a href="<?= htmlspecialchars($baseUrl) ?>/app/controllers/customer/ProductController.php">
+            Sản phẩm
+        </a>
 
         <?php if (!empty($_SESSION['ma_nguoi_dung'])): ?>
 
@@ -20,6 +23,9 @@
 
             <a href="<?= $baseUrl ?>/app/controllers/customer/AccountController.php?action=addresses">
                 Địa chỉ nhận hàng
+            </a>
+            <a href="<?= htmlspecialchars($baseUrl) ?>/app/controllers/customer/FavoriteController.php">
+                Yêu thích
             </a>
 
             <a href="<?= $baseUrl ?>/app/controllers/AuthController.php?action=logout">

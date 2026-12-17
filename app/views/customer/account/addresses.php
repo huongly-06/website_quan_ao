@@ -3,63 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <title>Quản lý địa chỉ</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-        }
-
-        .container {
-            max-width: 650px;
-            margin: 40px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 12px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            background: #1668b9;
-            color: white;
-            padding: 12px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
-        }
-
-        .address {
-            border: 1px solid #ddd;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 5px;
-        }
-    </style>
+    <link rel="stylesheet" href="../../../public/css/base.css">
+    <link rel="stylesheet" href="../../../public/css/customer.css">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 </head>
-
-<body>
-
-<div class="container">
-
+<body class="customer-form-page account-page">
+<div class="container form-card wide-card">
     <a href="AccountController.php">
         Quay lại thông tin cá nhân
     </a>
-
     <h2>Thêm địa chỉ nhận hàng</h2>
-
     <p>
         <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
     </p>
-
     <form action="AccountController.php?action=addresses"
           method="POST">
 

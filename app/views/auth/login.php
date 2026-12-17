@@ -3,60 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <title>Đăng nhập</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
+    <link rel="stylesheet" href="../../public/css/base.css">
 
-        .login-box {
-            background: white;
-            padding: 30px;
-            width: 350px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px #0002;
-        }
-
-        h2 {
-            text-align: center;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 18px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #1668b9;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #125496;
-        }
-
-        p {
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="../../public/css/customer.css">
+    
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 </head>
-<body>
+<body class="customer-form-page">
 
-<div class="login-box">
+<div class="login-box form-card">
     <h2>Đăng nhập</h2>
 
     <form action="AuthController.php?action=login" 

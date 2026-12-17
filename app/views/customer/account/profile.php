@@ -3,62 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <title>Thông tin cá nhân</title>
+    <link rel="stylesheet" href="../../../public/css/base.css">
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-        }
+    <link rel="stylesheet" href="../../../public/css/customer.css">
 
-        .profile-box {
-            width: 400px;
-            max-width: 90%;
-            margin: 60px auto;
-            padding: 30px;
-            box-sizing: border-box;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px #0002;
-        }
-
-        h2 {
-            text-align: center;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 18px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #1668b9;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .message {
-            text-align: center;
-        }
-
-        .logout {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-        }
-    </style>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 </head>
 
-<body>
+<body class="customer-form-page account-page">
 
-<div class="profile-box">
+<div class="profile-box form-card">
     <a href="HomeController.php">Quay lại trang chủ</a>
 
     <h2>Thông tin cá nhân</h2>

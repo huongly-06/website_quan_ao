@@ -4,44 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng ký - Fashion Store</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-        }
-        .form-box {
-            width: 360px;
-            max-width: 90%;
-            margin: 70px auto;
-            padding: 25px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 0 10px #ddd;
-        }
-        h2 {
-            text-align: center;
-        }
-        input {
-            width: 100%;
-            padding: 10px;
-            margin: 8px 0;
-            box-sizing: border-box;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #222;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-        p {
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="../../public/css/base.css">
+
+    <link rel="stylesheet" href="../../public/css/customer.css">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 </head>
-<body>
-    <div class="form-box">
+<body class="customer-form-page">
+    <div class="register-box form-card">
         <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
 
         <form action="/website_quan_ao/app/controllers/AuthController.php?action=register" method="POST">
@@ -68,10 +39,10 @@
 
         <p>
             Đã có tài khoản?
-            <a href="../../controllers/AuthController.php?action=login">
+            <a href="/website_quan_ao/app/controllers/AuthController.php?action=login">
                 Đăng nhập
             </a>
-        </p>
+        </p>        
     </div>
 </body>
 </html>
