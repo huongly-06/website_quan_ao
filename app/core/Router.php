@@ -1,0 +1,71 @@
+<?php
+
+class Router
+{
+    public function dispatch($page, $conn)
+    {
+        switch ($page) {
+
+            case 'trangchu':
+                echo "Trang chủ FashionStore";
+                break;
+
+            case 'sanpham':
+                echo "Danh sách sản phẩm";
+                break;
+
+            case 'giohang':
+                require_once __DIR__ .
+                    '/../controllers/customer/CartController.php';
+
+                $controller = new CartController();
+                $controller->index($conn);
+                break;
+
+            case 'donhang':
+                echo "Quản lý đơn hàng";
+                break;
+
+            case 'dangnhap':
+                echo "Đăng nhập";
+                break;
+
+            case 'dangky':
+                echo "Đăng ký";
+                break;
+
+            case 'admin':
+                echo "Trang quản trị";
+                break;
+            
+            case 'them_giohang':
+                require_once __DIR__ .
+                    '/../controllers/customer/CartController.php';
+
+                $controller = new CartController();
+                $controller->them($conn);
+                break;
+
+            case 'capnhat_giohang':
+                require_once __DIR__ .
+                    '/../controllers/customer/CartController.php';
+
+                $controller = new CartController();
+                $controller->capNhat($conn);
+                break;
+
+            case 'xoa_giohang':
+                require_once __DIR__ .
+                    '/../controllers/customer/CartController.php';
+
+                $controller = new CartController();
+                $controller->xoa($conn);
+                break;
+
+            default:
+                http_response_code(404);
+                echo "Không tìm thấy trang";
+                break;
+        }
+    }
+}
