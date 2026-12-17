@@ -62,6 +62,14 @@ class Router
                 $controller->xoa($conn);
                 break;
 
+            case 'dathang':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->checkout($conn);
+                break;
+
             default:
                 http_response_code(404);
                 echo "Không tìm thấy trang";

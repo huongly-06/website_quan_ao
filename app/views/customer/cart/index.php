@@ -209,6 +209,21 @@ if (empty($gioHang)) {
     </strong>
 </div>
 
+<div style="text-align: right; margin-top: 20px;">
+
+    <a href="index.php?page_layout=dathang"
+       style="background: black;
+              color: white;
+              padding: 12px 25px;
+              text-decoration: none;
+              border-radius: 5px;">
+
+        Tiến hành đặt hàng
+
+    </a>
+
+</div>
+
 <?php } ?>
 
 <a href="index.php?page_layout=sanpham">
