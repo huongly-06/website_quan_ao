@@ -179,20 +179,36 @@ elseif ($action == 'login' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $user = $userModel->login($email, $password);
 
     if ($user) {
+
+        // Kiem tra vai tro
+        if (!in_array($user['vai_tro'], ['customer', 'admin'], true)) {
+            http_response_code(403);
+            exit("Vai tro khong hop le");
+        }
+
         session_regenerate_id(true);
 
         $_SESSION['ma_nguoi_dung'] = $user['ma_nguoi_dung'];
         $_SESSION['ho_ten'] = $user['ho_ten'];
         $_SESSION['vai_tro'] = $user['vai_tro'];
 
-        if ($user['vai_tro'] == 'customer') {
+        // Neu la khach hang
+        if ($user['vai_tro'] === 'customer') {
             header("Location: customer/HomeController.php");
             exit;
         }
 
-        echo "Dang nhap thanh cong";
+        // Neu la Admin
+        if ($user['vai_tro'] === 'admin') {
+            header("Location: admin/UserController.php");
+            exit;
+        }
+
     } else {
+
         echo "Email hoac mat khau khong dung";
+        exit;
+
     }
 }
 
