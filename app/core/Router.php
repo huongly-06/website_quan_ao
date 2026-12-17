@@ -70,6 +70,22 @@ class Router
                 $controller->checkout($conn);
                 break;
 
+            case 'tao_donhang':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->datHang($conn);
+                break;
+
+            case 'dathang_thanhcong':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->thanhCong();
+                break;
+
             default:
                 http_response_code(404);
                 echo "Không tìm thấy trang";
