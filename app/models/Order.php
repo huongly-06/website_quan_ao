@@ -323,4 +323,28 @@ class Order extends Model
             ];
         }
     }
+
+    // Lấy danh sách đơn hàng của khách hàng
+    public function layDanhSachDonHang($maNguoiDung)
+    {
+        $maNguoiDung = (int)$maNguoiDung;
+
+        $sql = "SELECT
+                    ma_don_hang,
+                    ma_tra_cuu,
+                    ngay_dat_hang,
+                    tong_thanh_toan,
+                    phuong_thuc_thanh_toan,
+                    trang_thai_thanh_toan,
+                    trang_thai_don_hang
+
+                FROM don_hang
+
+                WHERE ma_nguoi_dung = $maNguoiDung
+
+                ORDER BY ngay_dat_hang DESC,
+                        ma_don_hang DESC";
+
+        return $this->layDanhSach($sql);
+    }
 }

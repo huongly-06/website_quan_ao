@@ -72,6 +72,10 @@
         Tiếp tục mua sắm
     </a>
 
+    <a href="index.php?page_layout=donhang" class="btn">
+        Xem đơn hàng của tôi
+    </a>
+
 </div>
 
 </body>

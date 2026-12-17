@@ -200,4 +200,27 @@ class OrderController extends Controller
             'donHang' => $_SESSION['don_hang_vua_dat']
         ]);
     }
+
+    public function index($conn)
+    {
+        // Kiểm tra đăng nhập
+        if (!isset($_SESSION['ma_nguoi_dung'])) {
+            $this->redirect('index.php?page_layout=dangnhap');
+        }
+
+        // Lấy mã người dùng
+        $maNguoiDung = $_SESSION['ma_nguoi_dung'];
+
+        // Khởi tạo Model
+        $order = new Order($conn);
+
+        // Lấy danh sách đơn hàng
+        $danhSachDonHang =
+            $order->layDanhSachDonHang($maNguoiDung);
+
+        // Truyền dữ liệu sang View
+        $this->view('customer/orders/index', [
+            'danhSachDonHang' => $danhSachDonHang
+        ]);
+    }
 }

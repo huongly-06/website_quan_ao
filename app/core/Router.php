@@ -23,7 +23,11 @@ class Router
                 break;
 
             case 'donhang':
-                echo "Quản lý đơn hàng";
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->index($conn);
                 break;
 
             case 'dangnhap':
