@@ -1,0 +1,146 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f5f7;
+    font-family: Arial, sans-serif;
+    color: #222;
+}
+
+.admin-header {
+    background: #222;
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.admin-header strong {
+    font-size: 24px;
+    margin-right: auto;
+}
+
+.admin-header a {
+    color: white;
+    text-decoration: none;
+}
+
+.admin-container {
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 25px;
+}
+
+.admin-search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.admin-search input {
+    width: 380px;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.admin-search button {
+    background: #222;
+    color: white;
+}
+
+button {
+    border: none;
+    border-radius: 5px;
+    padding: 11px 18px;
+    cursor: pointer;
+}
+
+.admin-table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 8px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.admin-table th {
+    background: #e9ebef;
+}
+
+.admin-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.status-active {
+    color: #16803c;
+    background: #e8f5e9;
+    padding: 7px 10px;
+    border-radius: 5px;
+}
+
+.status-locked {
+    color: #c62828;
+    background: #ffebee;
+    padding: 7px 10px;
+    border-radius: 5px;
+}
+
+.btn-lock {
+    background: #c62828;
+    color: white;
+}
+
+.btn-unlock {
+    background: #16803c;
+    color: white;
+}
+
+.admin-message {
+    padding: 15px;
+    background: #eaf3ff;
+    color: #1668b9;
+    border-radius: 5px;
+}
+/* Giao dien kiem duyet danh gia */
+
+.admin-search select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: white;
+}
+
+.admin-review-stars {
+    color: #e5a000;
+    letter-spacing: 2px;
+}
+
+.admin-review-table .admin-review-content {
+    min-width: 200px;
+    max-width: 350px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.admin-review-table td {
+    vertical-align: top;
+}
