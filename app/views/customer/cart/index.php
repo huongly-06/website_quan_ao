@@ -91,6 +91,27 @@ if (empty($gioHang)) {
         <th>Đơn giá</th>
         <th>Số lượng</th>
         <th>Thành tiền</th>
+
+        <td>
+            <form action="index.php?page_layout=xoa_giohang"
+                method="POST"
+                onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này không?');">
+
+                <input type="hidden"
+                    name="csrf_token"
+                    value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
+                <input type="hidden"
+                    name="ma_bien_the"
+                    value="<?php echo $row['ma_bien_the']; ?>">
+
+                <button type="submit" class="btn-xoa">
+                    Xóa
+                </button>
+
+            </form>
+        </td>
+
         <th>Thao tác</th>
     </tr>
 
@@ -115,25 +136,7 @@ if (empty($gioHang)) {
 
     ?>
 
-    <td>
-        <form action="index.php?page_layout=xoa_giohang"
-            method="POST"
-            onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này không?');">
-
-            <input type="hidden"
-                name="csrf_token"
-                value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-
-            <input type="hidden"
-                name="ma_bien_the"
-                value="<?php echo $row['ma_bien_the']; ?>">
-
-            <button type="submit" class="btn-xoa">
-                Xóa
-            </button>
-
-        </form>
-    </td>
+    
 
     <tr>
         <td><?php echo $stt++; ?></td>
