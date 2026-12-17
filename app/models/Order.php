@@ -1,0 +1,326 @@
+<?php
+
+require_once __DIR__ . '/../core/Model.php';
+
+class Order extends Model
+{
+    // Hàm thực hiện truy vấn
+    private function truyVan($sql)
+    {
+        $result = mysqli_query($this->conn, $sql);
+
+        if (!$result) {
+            throw new Exception("Lỗi truy vấn");
+        }
+
+        return $result;
+    }
+
+    // Hàm tạo đơn hàng
+    public function taoDonHang(
+        $maNguoiDung,
+        $tenNguoiNhan,
+        $sdtNguoiNhan,
+        $diaChiGiaoHang,
+        $ghiChu,
+        $phuongThucThanhToan
+    ) {
+        $maNguoiDung = (int)$maNguoiDung;
+
+        // Kiểm tra thông tin đặt hàng
+        if ($maNguoiDung <= 0
+            || trim($tenNguoiNhan) == ''
+            || trim($sdtNguoiNhan) == ''
+            || trim($diaChiGiaoHang) == '') {
+
+            return [
+                'success' => false,
+                'message' => 'Thông tin đặt hàng không hợp lệ'
+            ];
+        }
+
+        // Hiện tại chỉ hỗ trợ COD
+        if ($phuongThucThanhToan != 'cod') {
+            return [
+                'success' => false,
+                'message' => 'Phương thức thanh toán chưa được hỗ trợ'
+            ];
+        }
+
+        try {
+
+            // Bắt đầu giao dịch
+            if (!mysqli_begin_transaction($this->conn)) {
+                throw new Exception("Không thể bắt đầu giao dịch");
+            }
+
+            // Kiểm tra tài khoản khách hàng
+            $sql = "SELECT ma_nguoi_dung
+                    FROM nguoi_dung
+                    WHERE ma_nguoi_dung = $maNguoiDung
+                    AND trang_thai = 1
+                    AND vai_tro = 'customer'
+                    FOR UPDATE";
+
+            $result = $this->truyVan($sql);
+
+            if (mysqli_num_rows($result) == 0) {
+                mysqli_rollback($this->conn);
+
+                return [
+                    'success' => false,
+                    'message' => 'Tài khoản không hợp lệ'
+                ];
+            }
+
+            // 1. Lấy dữ liệu giỏ hàng
+            $sql = "SELECT
+                        gh.ma_bien_the,
+                        gh.so_luong,
+                        bt.so_luong_ton,
+                        bt.so_luong_giu,
+                        bt.trang_thai AS trang_thai_bien_the,
+                        sp.trang_thai AS trang_thai_san_pham
+
+                    FROM gio_hang gh
+
+                    JOIN bien_the_san_pham bt
+                        ON gh.ma_bien_the = bt.ma_bien_the
+
+                    JOIN san_pham sp
+                        ON bt.ma_san_pham = sp.ma_san_pham
+
+                    WHERE gh.ma_nguoi_dung = $maNguoiDung
+
+                    ORDER BY bt.ma_bien_the
+                    FOR UPDATE";
+
+            $result = $this->truyVan($sql);
+
+            $gioHang = [];
+
+            while ($row = mysqli_fetch_assoc($result)) {
+                $gioHang[] = $row;
+            }
+
+            // 2. Kiểm tra giỏ hàng trống
+            if (empty($gioHang)) {
+                mysqli_rollback($this->conn);
+
+                return [
+                    'success' => false,
+                    'message' => 'Giỏ hàng đang trống'
+                ];
+            }
+
+            // 3. Kiểm tra tồn kho
+            foreach ($gioHang as $row) {
+
+                $tonKhaDung = $row['so_luong_ton']
+                            - $row['so_luong_giu'];
+
+                if ($row['trang_thai_bien_the'] == 0
+                    || $row['trang_thai_san_pham'] == 0
+                    || $row['so_luong'] <= 0
+                    || $row['so_luong'] > $tonKhaDung) {
+
+                    mysqli_rollback($this->conn);
+
+                    return [
+                        'success' => false,
+                        'message' => 'Sản phẩm không đủ điều kiện đặt hàng'
+                    ];
+                }
+            }
+
+            // 4. Tạo mã tra cứu đơn hàng
+            $maTraCuu = 'DH' . date('YmdHis')
+                      . strtoupper(bin2hex(random_bytes(4)));
+
+            // 5. Thêm đơn hàng
+            $sql = "INSERT INTO don_hang (
+                        ma_tra_cuu,
+                        ma_nguoi_dung,
+                        ten_nguoi_nhan,
+                        sdt_nguoi_nhan,
+                        dia_chi_giao_hang,
+                        tien_hang,
+                        phi_van_chuyen,
+                        tien_giam_gia,
+                        tong_thanh_toan,
+                        phuong_thuc_thanh_toan,
+                        ghi_chu
+                    )
+
+                    SELECT
+                        ?, ?, ?, ?, ?,
+
+                        SUM(gh.so_luong *
+                            COALESCE(bt.gia_khuyen_mai, bt.gia_ban)),
+
+                        30000,
+                        0,
+
+                        SUM(gh.so_luong *
+                            COALESCE(bt.gia_khuyen_mai, bt.gia_ban))
+                            + 30000,
+
+                        ?, ?
+
+                    FROM gio_hang gh
+
+                    JOIN bien_the_san_pham bt
+                        ON gh.ma_bien_the = bt.ma_bien_the
+
+                    WHERE gh.ma_nguoi_dung = ?";
+
+            $stmt = mysqli_prepare($this->conn, $sql);
+
+            if (!$stmt) {
+                throw new Exception("Lỗi chuẩn bị truy vấn");
+            }
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                "sisssssi",
+                $maTraCuu,
+                $maNguoiDung,
+                $tenNguoiNhan,
+                $sdtNguoiNhan,
+                $diaChiGiaoHang,
+                $phuongThucThanhToan,
+                $ghiChu,
+                $maNguoiDung
+            );
+
+            if (!mysqli_stmt_execute($stmt)) {
+                throw new Exception("Lỗi tạo đơn hàng");
+            }
+
+            // Lấy mã đơn hàng vừa tạo
+            $maDonHang = (int)mysqli_insert_id($this->conn);
+
+            mysqli_stmt_close($stmt);
+
+            // 6. Thêm chi tiết đơn hàng
+            $sql = "INSERT INTO chi_tiet_don_hang (
+                        ma_don_hang,
+                        ma_bien_the,
+                        ten_san_pham,
+                        ma_sku,
+                        ten_kich_thuoc,
+                        ten_mau_sac,
+                        so_luong,
+                        don_gia,
+                        thanh_tien
+                    )
+
+                    SELECT
+                        $maDonHang,
+                        bt.ma_bien_the,
+                        sp.ten_san_pham,
+                        bt.ma_sku,
+                        kt.ten_kich_thuoc,
+                        ms.ten_mau_sac,
+                        gh.so_luong,
+
+                        COALESCE(bt.gia_khuyen_mai, bt.gia_ban),
+
+                        gh.so_luong *
+                            COALESCE(bt.gia_khuyen_mai, bt.gia_ban)
+
+                    FROM gio_hang gh
+
+                    JOIN bien_the_san_pham bt
+                        ON gh.ma_bien_the = bt.ma_bien_the
+
+                    JOIN san_pham sp
+                        ON bt.ma_san_pham = sp.ma_san_pham
+
+                    JOIN kich_thuoc kt
+                        ON bt.ma_kich_thuoc = kt.ma_kich_thuoc
+
+                    JOIN mau_sac ms
+                        ON bt.ma_mau_sac = ms.ma_mau_sac
+
+                    WHERE gh.ma_nguoi_dung = $maNguoiDung";
+
+            $this->truyVan($sql);
+
+            if (mysqli_affected_rows($this->conn) != count($gioHang)) {
+                throw new Exception("Lỗi lưu chi tiết đơn hàng");
+            }
+
+            // 7. Cập nhật số lượng giữ trong kho
+            $sql = "UPDATE bien_the_san_pham bt
+
+                    JOIN gio_hang gh
+                        ON bt.ma_bien_the = gh.ma_bien_the
+
+                    SET bt.so_luong_giu =
+                        bt.so_luong_giu + gh.so_luong
+
+                    WHERE gh.ma_nguoi_dung = $maNguoiDung
+
+                    AND gh.so_luong <=
+                        bt.so_luong_ton - bt.so_luong_giu";
+
+            $this->truyVan($sql);
+
+            if (mysqli_affected_rows($this->conn) != count($gioHang)) {
+                throw new Exception("Lỗi giữ hàng trong kho");
+            }
+
+            // 8. Lưu lịch sử trạng thái đơn hàng
+            $sql = "INSERT INTO lich_su_trang_thai_don_hang (
+                        ma_don_hang,
+                        trang_thai_cu,
+                        trang_thai_moi,
+                        nguoi_thay_doi,
+                        ghi_chu
+                    )
+
+                    VALUES (
+                        $maDonHang,
+                        NULL,
+                        'pending',
+                        $maNguoiDung,
+                        'Khách hàng tạo đơn hàng'
+                    )";
+
+            $this->truyVan($sql);
+
+            // 9. Xóa giỏ hàng sau khi đặt
+            $sql = "DELETE FROM gio_hang
+                    WHERE ma_nguoi_dung = $maNguoiDung";
+
+            $this->truyVan($sql);
+
+            if (mysqli_affected_rows($this->conn) != count($gioHang)) {
+                throw new Exception("Lỗi xóa giỏ hàng");
+            }
+
+            // 10. Hoàn thành giao dịch
+            if (!mysqli_commit($this->conn)) {
+                throw new Exception("Lỗi lưu giao dịch");
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Đặt hàng thành công',
+                'ma_don_hang' => $maDonHang,
+                'ma_tra_cuu' => $maTraCuu
+            ];
+
+        } catch (Throwable $e) {
+
+            // Hủy các thay đổi nếu có lỗi
+            mysqli_rollback($this->conn);
+
+            return [
+                'success' => false,
+                'message' => 'Đặt hàng thất bại'
+            ];
+        }
+    }
+}
