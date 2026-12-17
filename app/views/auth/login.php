@@ -72,13 +72,17 @@
 
         <button type="submit">Đăng nhập</button>
     </form>
-
     <p>
         Chưa có tài khoản?
         <a href="AuthController.php?action=register">
             Đăng ký
         </a>
     </p>
+    <p>
+    <a href="/website_quan_ao/app/controllers/AuthController.php?action=forgot_password">
+        Quên mật khẩu?
+    </a>
+</p>
 </div>
 
 </body>

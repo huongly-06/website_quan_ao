@@ -150,5 +150,78 @@ class User
 
         return $stmt->execute();
     }
+
+// Tao token dat lai mat khau
+public function createPasswordResetToken($email)
+{
+    $token = bin2hex(random_bytes(32));
+    $tokenHash = hash('sha256', $token);
+
+    $sql = "UPDATE nguoi_dung
+            SET token_dat_lai_mat_khau = ?,
+                han_token_dat_lai = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+            WHERE email = ?
+            AND trang_thai = 1
+            AND vai_tro = 'customer'";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("ss", $tokenHash, $email);
+    $stmt->execute();
+
+    return $stmt->affected_rows === 1 ? $token : null;
+}
+
+// Kiem tra token dat lai mat khau
+public function isPasswordResetTokenValid($token)
+{
+    if (!preg_match('/\A[0-9a-f]{64}\z/', $token)) {
+        return false;
+    }
+
+    $tokenHash = hash('sha256', $token);
+
+    $sql = "SELECT ma_nguoi_dung
+            FROM nguoi_dung
+            WHERE token_dat_lai_mat_khau = ?
+            AND han_token_dat_lai > NOW()
+            AND trang_thai = 1
+            AND vai_tro = 'customer'";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("s", $tokenHash);
+    $stmt->execute();
+
+    return $stmt->get_result()->num_rows === 1;
+}
+
+// Dat lai mat khau moi
+public function resetPasswordByToken($token, $newPassword)
+{
+    if (!preg_match('/\A[0-9a-f]{64}\z/', $token)) {
+        return false;
+    }
+
+    if (strlen($newPassword) < 8 || strlen($newPassword) > 72) {
+        return false;
+    }
+
+    $tokenHash = hash('sha256', $token);
+    $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+    $sql = "UPDATE nguoi_dung
+            SET mat_khau_hash = ?,
+                token_dat_lai_mat_khau = NULL,
+                han_token_dat_lai = NULL
+            WHERE token_dat_lai_mat_khau = ?
+            AND han_token_dat_lai > NOW()
+            AND trang_thai = 1
+            AND vai_tro = 'customer'";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("ss", $passwordHash, $tokenHash);
+    $stmt->execute();
+
+    return $stmt->affected_rows === 1;
+}
 }
 ?>
