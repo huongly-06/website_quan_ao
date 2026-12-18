@@ -2,7 +2,7 @@
 
 session_start();
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/User.php';
 require_once __DIR__ . '/../../models/Product.php';
 require_once __DIR__ . '/../../models/Review.php';

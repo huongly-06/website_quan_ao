@@ -2,7 +2,7 @@
 
 session_start();
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/Product.php';
 
 $productModel = new Product($conn);
@@ -34,93 +34,93 @@ if ($action === 'detail') {
         $images = $productModel->getProductImages($id);
     }
     // Kiem tra trang thai yeu thich
-$canFavorite = false;
-$isFavorite = false;
-$favoriteToken = '';
-$favoriteMessage = '';
+    $canFavorite = false;
+    $isFavorite = false;
+    $favoriteToken = '';
+    $favoriteMessage = '';
 
-if ($product && !empty($_SESSION['ma_nguoi_dung'])) {
+    if ($product && !empty($_SESSION['ma_nguoi_dung'])) {
 
-    require_once __DIR__ . '/../../models/User.php';
-    require_once __DIR__ . '/../../models/Favorite.php';
+        require_once __DIR__ . '/../../models/User.php';
+        require_once __DIR__ . '/../../models/Favorite.php';
 
-    $userId = (int) $_SESSION['ma_nguoi_dung'];
+        $userId = (int) $_SESSION['ma_nguoi_dung'];
 
-    $userModel = new User($conn);
-    $currentUser = $userModel->findById($userId);
+        $userModel = new User($conn);
+        $currentUser = $userModel->findById($userId);
 
-    if ($currentUser
-        && (int) $currentUser['trang_thai'] === 1
-        && $currentUser['vai_tro'] === 'customer') {
+        if ($currentUser
+            && (int) $currentUser['trang_thai'] === 1
+            && $currentUser['vai_tro'] === 'customer') {
 
-        $canFavorite = true;
+            $canFavorite = true;
 
-        $favoriteModel = new Favorite($conn);
+            $favoriteModel = new Favorite($conn);
 
-        $isFavorite = $favoriteModel->isFavorite(
-            $userId,
-            $id
-        );
+            $isFavorite = $favoriteModel->isFavorite(
+                $userId,
+                $id
+            );
 
-        if (empty($_SESSION['favorite_token'])) {
+            if (empty($_SESSION['favorite_token'])) {
 
-            $_SESSION['favorite_token'] =
-                bin2hex(random_bytes(32));
+                $_SESSION['favorite_token'] =
+                    bin2hex(random_bytes(32));
+            }
+
+            $favoriteToken = $_SESSION['favorite_token'];
+
+            $favoriteMessage =
+                $_SESSION['favorite_message'] ?? '';
+
+            unset($_SESSION['favorite_message']);
+
+            header('Cache-Control: no-store');
         }
-
-        $favoriteToken = $_SESSION['favorite_token'];
-
-        $favoriteMessage =
-            $_SESSION['favorite_message'] ?? '';
-
-        unset($_SESSION['favorite_message']);
-
-        header('Cache-Control: no-store');
     }
-}
-// Xu ly danh gia san pham
-require_once __DIR__ . '/../../models/Review.php';
+    // Xu ly danh gia san pham
+    require_once __DIR__ . '/../../models/Review.php';
 
-$reviewModel = new Review($conn);
+    $reviewModel = new Review($conn);
 
-$reviews = [];
-$canReview = false;
-$hasReviewed = false;
-$reviewToken = '';
-$reviewMessage = '';
+    $reviews = [];
+    $canReview = false;
+    $hasReviewed = false;
+    $reviewToken = '';
+    $reviewMessage = '';
 
-if ($product) {
+    if ($product) {
 
-    // Lay cac danh gia da duoc kiem duyet
-    $reviews = $reviewModel->getVisibleReviews($id);
+        // Lay cac danh gia da duoc kiem duyet
+        $reviews = $reviewModel->getVisibleReviews($id);
 
-    // Kiem tra tai khoan khach hang
-    if (!empty($canFavorite)) {
+        // Kiem tra tai khoan khach hang
+        if (!empty($canFavorite)) {
 
-        $reviewUserId = (int) $_SESSION['ma_nguoi_dung'];
+            $reviewUserId = (int) $_SESSION['ma_nguoi_dung'];
 
-        $canReview = $reviewModel->canReview(
-            $reviewUserId,
-            $id
-        );
+            $canReview = $reviewModel->canReview(
+                $reviewUserId,
+                $id
+            );
 
-        $hasReviewed = $reviewModel->hasReviewed(
-            $reviewUserId,
-            $id
-        );
+            $hasReviewed = $reviewModel->hasReviewed(
+                $reviewUserId,
+                $id
+            );
 
-        if (empty($_SESSION['review_token'])) {
-            $_SESSION['review_token'] =
-                bin2hex(random_bytes(32));
+            if (empty($_SESSION['review_token'])) {
+                $_SESSION['review_token'] =
+                    bin2hex(random_bytes(32));
+            }
+
+            $reviewToken = $_SESSION['review_token'];
+
+            $reviewMessage = $_SESSION['review_message'] ?? '';
+
+            unset($_SESSION['review_message']);
         }
-
-        $reviewToken = $_SESSION['review_token'];
-
-        $reviewMessage = $_SESSION['review_message'] ?? '';
-
-        unset($_SESSION['review_message']);
     }
-}
     $contentView = __DIR__ . '/../../views/customer/products/detail.php';
 
     require __DIR__ . '/../../views/layouts/customer.php';

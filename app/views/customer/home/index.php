@@ -1,8 +1,25 @@
-<section class="banner">
+<section class="fashion-banner">
 
-    <h1>FASHION STORE</h1>
+    <div class="banner-content">
 
-    <p>Thời trang dành cho phong cách của bạn</p>
+        <h1>FASHION STORE</h1>
+
+        <h2>Định hình phong cách riêng</h2>
+
+        <p>Thời trang hiện đại dành cho bạn.</p>
+
+        <a href="#products" class="banner-button">
+            Khám phá ngay
+        </a>
+
+    </div>
+
+    <div class="banner-image">
+
+        <img src="<?= htmlspecialchars($baseUrl) ?>/public/images/banners/home-banner.jpg"
+             alt="Thời trang Fashion Store">
+
+    </div>
 
 </section>
 
@@ -37,6 +54,13 @@
 <section class="home-section" id="products">
 
     <h2>Sản phẩm</h2>
+    <?php if (!empty($message)): ?>
+
+        <p class="favorite-message" role="status">
+            <?= htmlspecialchars($message) ?>
+        </p>
+
+    <?php endif; ?>
 
     <?php if (empty($products)): ?>
 
@@ -49,6 +73,62 @@
         <?php foreach ($products as $product): ?>
 
             <div class="product-card">
+                <?php
+                $isFavorite = in_array(
+                    (int) $product['ma_san_pham'],
+                    $favoriteIds
+                );
+                ?>
+
+                <form class="favorite-form"
+                      method="POST"
+                      action="<?= htmlspecialchars($baseUrl) ?>/app/controllers/customer/FavoriteController.php">
+
+                    <input type="hidden"
+                           name="ma_san_pham"
+                           value="<?= (int) $product['ma_san_pham'] ?>">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="<?= htmlspecialchars($favoriteToken) ?>">
+
+                    <input type="hidden"
+                           name="return_to"
+                           value="home">
+
+                    <input type="hidden"
+                           name="category"
+                           value="<?= (int) $categoryId ?>">
+
+                    <?php if ($isFavorite): ?>
+                    
+                        <input type="hidden"
+                               name="operation"
+                               value="remove">
+                    
+                        <button type="submit"
+                                class="favorite-button active"
+                                title="Xóa khỏi yêu thích"
+                                aria-label="Xóa khỏi yêu thích">
+                            ♥
+                        </button>
+                    
+                    <?php else: ?>
+                    
+                        <input type="hidden"
+                               name="operation"
+                               value="add">
+                    
+                        <button type="submit"
+                                class="favorite-button"
+                                title="Thêm vào yêu thích"
+                                aria-label="Thêm vào yêu thích">
+                            ♡
+                        </button>
+                    
+                    <?php endif; ?>
+                    
+                </form>
 
                 <?php if (!empty($product['anh_dai_dien'])): ?>
 

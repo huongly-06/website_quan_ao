@@ -22,45 +22,8 @@
         <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
     </p>
 
+    <!-- Form cap nhat thong tin -->
     <form action="AccountController.php" method="POST">
-        <hr>
-
-<h2>Đổi mật khẩu</h2>
-
-<form action="AccountController.php" method="POST">
-
-    <input type="hidden" name="operation"
-           value="change_password">
-
-    <input type="hidden" name="csrf_token"
-        value="<?= htmlspecialchars(
-            $_SESSION['profile_token'],
-            ENT_QUOTES, 'UTF-8'
-        ) ?>">
-
-    <label>Mật khẩu cũ</label>
-    <input type="password"
-           name="mat_khau_cu"
-           autocomplete="current-password"
-           required>
-
-    <label>Mật khẩu mới</label>
-    <input type="password"
-           name="mat_khau_moi"
-           autocomplete="new-password"
-           minlength="8"
-           required>
-
-    <label>Xác nhận mật khẩu mới</label>
-    <input type="password"
-           name="xac_nhan_mat_khau"
-           autocomplete="new-password"
-           required>
-
-    <button type="submit">Đổi mật khẩu</button>
-
-</form>
-
         <input type="hidden" name="csrf_token"
             value="<?= htmlspecialchars($_SESSION['profile_token'], ENT_QUOTES, 'UTF-8') ?>">
 
@@ -82,8 +45,35 @@
 
     </form>
 
+    <hr>
+
+    <h2>Đổi mật khẩu</h2>
+
+    <!-- Form doi mat khau rieng, khong long vao form tren -->
+    <form action="AccountController.php" method="POST">
+
+        <input type="hidden" name="operation" value="change_password">
+        <input type="hidden" name="csrf_token"
+               value="<?= htmlspecialchars($_SESSION['profile_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+        <label>Mật khẩu cũ</label>
+        <input type="password" name="mat_khau_cu"
+               autocomplete="current-password" required>
+
+        <label>Mật khẩu mới</label>
+        <input type="password" name="mat_khau_moi"
+               autocomplete="new-password" minlength="8" required>
+
+        <label>Xác nhận mật khẩu mới</label>
+        <input type="password" name="xac_nhan_mat_khau"
+               autocomplete="new-password" required>
+
+        <button type="submit">Đổi mật khẩu</button>
+
+    </form>
+
     <a class="logout"
-        href="../AuthController.php?action=logout"
+        href="../AuthController.php?action=logout">
         Đăng xuất
     </a>
 

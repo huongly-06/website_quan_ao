@@ -41,9 +41,14 @@ $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
                 $variant['ten_kich_thuoc'];
         }
 
-        $minPrice = !empty($variants)
-            ? min(array_column($variants, 'gia_hien_tai'))
-            : null;
+        // Tim gia nho nhat trong danh sach bien the
+        $minPrice = null;
+        foreach ($variants as $variant) {
+            $price = (float) $variant['gia_hien_tai'];
+            if ($minPrice === null || $price < $minPrice) {
+                $minPrice = $price;
+            }
+        }
 
         ?>
 
@@ -177,53 +182,53 @@ $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
                 <small>Chức năng giỏ hàng đang chờ kết nối.</small>
                 <?php if (!empty($favoriteMessage)): ?>
 
-    <p class="favorite-message">
-        <?= htmlspecialchars($favoriteMessage) ?>
-    </p>
+                    <p class="favorite-message">
+                        <?= htmlspecialchars($favoriteMessage) ?>
+                    </p>
 
-<?php endif; ?>
+                <?php endif; ?>
 
-<?php if ($canFavorite): ?>
+                <?php if ($canFavorite): ?>
 
-    <form method="POST"
-          action="<?= htmlspecialchars($baseUrl) ?>/app/controllers/customer/FavoriteController.php">
+                    <form method="POST"
+                          action="<?= htmlspecialchars($baseUrl) ?>/app/controllers/customer/FavoriteController.php">
 
-        <input type="hidden"
-               name="csrf_token"
-               value="<?= htmlspecialchars($favoriteToken) ?>">
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="<?= htmlspecialchars($favoriteToken) ?>">
 
-        <input type="hidden"
-               name="ma_san_pham"
-               value="<?= (int) $product['ma_san_pham'] ?>">
+                        <input type="hidden"
+                               name="ma_san_pham"
+                               value="<?= (int) $product['ma_san_pham'] ?>">
 
-        <input type="hidden"
-               name="operation"
-               value="<?= $isFavorite ? 'remove' : 'add' ?>">
+                        <input type="hidden"
+                               name="operation"
+                               value="<?= $isFavorite ? 'remove' : 'add' ?>">
 
-        <input type="hidden"
-               name="return_to"
-               value="detail">
+                        <input type="hidden"
+                               name="return_to"
+                               value="detail">
 
-        <button type="submit" class="favorite-toggle">
+                        <button type="submit" class="favorite-toggle">
 
-            <?= $isFavorite
-                ? '♥ Đã yêu thích - Bỏ yêu thích'
-                : '♡ Thêm vào yêu thích' ?>
+                            <?= $isFavorite
+                                ? '♥ Đã yêu thích - Bỏ yêu thích'
+                                : '♡ Thêm vào yêu thích' ?>
 
-        </button>
+                        </button>
 
-    </form>
+                    </form>
 
-<?php elseif (empty($_SESSION['ma_nguoi_dung'])): ?>
+                <?php elseif (empty($_SESSION['ma_nguoi_dung'])): ?>
 
-    <a class="catalog-detail-link"
-       href="<?= htmlspecialchars($baseUrl) ?>/app/controllers/AuthController.php?action=login">
+                    <a class="catalog-detail-link"
+                       href="<?= htmlspecialchars($baseUrl) ?>/app/controllers/AuthController.php?action=login">
 
-        Đăng nhập để yêu thích sản phẩm
+                        Đăng nhập để yêu thích sản phẩm
 
-    </a>
+                    </a>
 
-<?php endif; ?>
+                <?php endif; ?>
 
             </div>
 
@@ -262,10 +267,15 @@ $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
     <?php
         $reviewCount = count($reviews);
 
-        $averageStars = $reviewCount > 0
-            ? array_sum(array_column($reviews, 'so_sao'))
-                / $reviewCount
-            : 0;
+        $totalStars = 0;
+        foreach ($reviews as $review) {
+            $totalStars += (int) $review['so_sao'];
+        }
+
+        $averageStars = 0;
+        if ($reviewCount > 0) {
+            $averageStars = $totalStars / $reviewCount;
+        }
     ?>
 
     <div class="review-summary">
@@ -396,13 +406,11 @@ $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
 
         <script>
 
+            // Chuyen mang PHP thanh du lieu JavaScript
             const variants = <?= json_encode(
                 $variants,
-                JSON_HEX_TAG |
-                JSON_HEX_AMP |
-                JSON_HEX_APOS |
-                JSON_HEX_QUOT |
-                JSON_INVALID_UTF8_SUBSTITUTE
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS |
+                JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
             ) ?>;
 
             const sizeSelect = document.getElementById('detail-size');
@@ -412,85 +420,70 @@ $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
             const skuElement = document.getElementById('detail-sku');
             const quantity = document.getElementById('detail-quantity');
             const variantInput = document.getElementById('detail-variant');
-
             const originalPrice = priceElement.textContent.trim();
 
+            // Tim bien the theo kich thuoc va mau da chon
             function updateVariant() {
+                let variant = null;
 
-                const variant = variants.find(item =>
-                    String(item.ma_kich_thuoc) === sizeSelect.value &&
-                    String(item.ma_mau_sac) === colorSelect.value
-                );
+                for (let i = 0; i < variants.length; i++) {
+                    if (String(variants[i].ma_kich_thuoc) === sizeSelect.value &&
+                        String(variants[i].ma_mau_sac) === colorSelect.value) {
+                        variant = variants[i];
+                        break;
+                    }
+                }
 
-                if (!variant) {
-
+                if (variant === null) {
                     priceElement.textContent = originalPrice;
-                    stockElement.textContent =
-                        'Vui lòng chọn kích thước và màu sắc.';
-
+                    stockElement.textContent = 'Vui lòng chọn kích thước và màu sắc.';
                     skuElement.textContent = '';
                     variantInput.value = '';
                     quantity.disabled = true;
-
+                    quantity.removeAttribute('max');
                     return;
                 }
 
                 priceElement.textContent =
-                    Number(variant.gia_hien_tai)
-                    .toLocaleString('vi-VN') + 'đ';
-
+                    Number(variant.gia_hien_tai).toLocaleString('vi-VN') + 'đ';
                 skuElement.textContent = 'SKU: ' + variant.ma_sku;
-
                 variantInput.value = variant.ma_bien_the;
 
                 const stock = Number(variant.ton_kha_dung);
 
                 if (stock > 0) {
-
-                    stockElement.textContent =
-                        'Tồn khả dụng: ' + stock;
-
+                    stockElement.textContent = 'Tồn khả dụng: ' + stock;
                     quantity.disabled = false;
                     quantity.max = stock;
-
-                    if (Number(quantity.value) > stock) {
-                        quantity.value = stock;
-                    }
-
+                    checkQuantity();
                 } else {
-
                     stockElement.textContent = 'Hết hàng';
                     quantity.disabled = true;
+                    quantity.removeAttribute('max');
                 }
             }
 
+            // Khi chon size, chi hien thi mau cua size do
             sizeSelect.addEventListener('change', function () {
+                colorSelect.innerHTML = '<option value="">Chọn màu sắc</option>';
+                const colorIds = [];
 
-                colorSelect.replaceChildren(
-                    new Option('Chọn màu sắc', '')
-                );
+                for (let i = 0; i < variants.length; i++) {
+                    const item = variants[i];
+                    const colorId = String(item.ma_mau_sac);
 
-                const colors = new Map();
-
-                variants.forEach(function (item) {
-
-                    if (String(item.ma_kich_thuoc) === sizeSelect.value) {
-                        colors.set(
-                            String(item.ma_mau_sac),
-                            item.ten_mau_sac
-                        );
+                    if (String(item.ma_kich_thuoc) === sizeSelect.value &&
+                        colorIds.indexOf(colorId) === -1) {
+                        const option = document.createElement('option');
+                        option.value = colorId;
+                        option.textContent = item.ten_mau_sac;
+                        colorSelect.appendChild(option);
+                        colorIds.push(colorId);
                     }
+                }
 
-                });
-
-                colors.forEach(function (name, id) {
-                    colorSelect.add(new Option(name, id));
-                });
-
-                colorSelect.disabled = colors.size === 0;
-
+                colorSelect.disabled = colorIds.length === 0;
                 quantity.value = 1;
-
                 updateVariant();
             });
 
@@ -499,29 +492,35 @@ $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
                 updateVariant();
             });
 
-            quantity.addEventListener('change', function () {
-
-                const max = Number(quantity.max);
-
-                if (max > 0) {
-                    quantity.value = Math.min(
-                        max,
-                        Math.max(1, Math.floor(Number(quantity.value) || 1))
-                    );
+            // So luong phai la so nguyen tu 1 den ton kha dung
+            function checkQuantity() {
+                if (quantity.disabled) {
+                    return;
                 }
 
-            });
+                let value = Math.floor(Number(quantity.value));
+                const stock = Number(quantity.max);
 
-            document.querySelectorAll('.detail-thumbnail')
-                .forEach(function (button) {
+                if (!Number.isFinite(value) || value < 1) {
+                    value = 1;
+                }
+                if (value > stock) {
+                    value = stock;
+                }
+                quantity.value = value;
+            }
 
-                    button.addEventListener('click', function () {
+            quantity.addEventListener('change', checkQuantity);
 
-                        document.getElementById('main-product-image').src =
-                            button.querySelector('img').src;
-                    });
+            // Bam anh nho de thay doi anh chinh
+            const thumbnails = document.querySelectorAll('.detail-thumbnail');
+            const mainImage = document.getElementById('main-product-image');
 
+            for (let i = 0; i < thumbnails.length; i++) {
+                thumbnails[i].addEventListener('click', function () {
+                    mainImage.src = this.querySelector('img').src;
                 });
+            }
 
         </script>
 

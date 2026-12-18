@@ -34,74 +34,51 @@ class Product
                     AND dm.trang_thai = 1
                     AND bt.trang_thai = 1";
 
-        $types = "";
-        $params = [];
+        // Bo loc rong thi khong gioi han ket qua
+        $keyword = '%' . ($filters['keyword'] ?? '') . '%';
+        $category = (int) ($filters['category'] ?? 0);
+        $brand = (int) ($filters['brand'] ?? 0);
+        $size = (int) ($filters['size'] ?? 0);
+        $color = (int) ($filters['color'] ?? 0);
 
-        // Tim kiem theo ten san pham
-        if (!empty($filters['keyword'])) {
-            $sql .= " AND sp.ten_san_pham LIKE ?";
-            $types .= "s";
-            $params[] = "%" . $filters['keyword'] . "%";
+        // NULL: khong loc theo muc gia nay
+        $minPrice = $filters['min_price'] ?? null;
+        $maxPrice = $filters['max_price'] ?? null;
+
+        if ($minPrice === '') {
+            $minPrice = null;
+        }
+        if ($maxPrice === '') {
+            $maxPrice = null;
         }
 
-        // Loc theo danh muc
-        if (!empty($filters['category'])) {
-            $sql .= " AND sp.ma_danh_muc = ?";
-            $types .= "i";
-            $params[] = $filters['category'];
-        }
-
-        // Loc theo thuong hieu
-        if (!empty($filters['brand'])) {
-            $sql .= " AND sp.ma_thuong_hieu = ?";
-            $types .= "i";
-            $params[] = $filters['brand'];
-        }
-
-        // Loc theo kich thuoc
-        if (!empty($filters['size'])) {
-            $sql .= " AND bt.ma_kich_thuoc = ?";
-            $types .= "i";
-            $params[] = $filters['size'];
-        }
-
-        // Loc theo mau sac
-        if (!empty($filters['color'])) {
-            $sql .= " AND bt.ma_mau_sac = ?";
-            $types .= "i";
-            $params[] = $filters['color'];
-        }
-
-        // Loc theo gia tu
-        if (isset($filters['min_price'])
-            && $filters['min_price'] !== '') {
-
-            $sql .= " AND ($price) >= ?";
-            $types .= "d";
-            $params[] = $filters['min_price'];
-        }
-
-        // Loc theo gia den
-        if (isset($filters['max_price'])
-            && $filters['max_price'] !== '') {
-
-            $sql .= " AND ($price) <= ?";
-            $types .= "d";
-            $params[] = $filters['max_price'];
-        }
-
-        $sql .= " GROUP BY
-                    sp.ma_san_pham,
-                    sp.ten_san_pham,
-                    sp.anh_dai_dien,
-                    dm.ten_danh_muc
+        $sql .= " AND sp.ten_san_pham LIKE ?
+                  AND (? = 0 OR sp.ma_danh_muc = ?)
+                  AND (? = 0 OR sp.ma_thuong_hieu = ?)
+                  AND (? = 0 OR bt.ma_kich_thuoc = ?)
+                  AND (? = 0 OR bt.ma_mau_sac = ?)
+                  AND (? IS NULL OR ($price) >= ?)
+                  AND (? IS NULL OR ($price) <= ?)
+                  GROUP BY sp.ma_san_pham,
+                           sp.ten_san_pham,
+                           sp.anh_dai_dien,
+                           dm.ten_danh_muc
                   ORDER BY sp.ma_san_pham DESC";
 
         $stmt = $this->conn->prepare($sql);
 
-        if (!empty($params)) {
-            $stmt->bind_param($types, ...$params);
-        }
+        // s: chuoi, i: so nguyen, d: so thuc
+        // Moi dau ? trong SQL can mot tham so theo dung thu tu
+        $stmt->bind_param(
+            "siiiiiiiidddd",
+            $keyword,
+            $category, $category,
+            $brand, $brand,
+            $size, $size,
+            $color, $color,
+            $minPrice, $minPrice,
+            $maxPrice, $maxPrice
+        );
 
         $stmt->execute();
 
@@ -140,81 +117,81 @@ class Product
 
         return $this->conn->query($sql)->fetch_all(MYSQLI_ASSOC);
     }
-        // Lay chi tiet san pham theo ID
-public function getProductById($id)
-{
-    $sql = "SELECT sp.*,
-                   dm.ten_danh_muc,
-                   th.ten_thuong_hieu
-            FROM san_pham sp
-            INNER JOIN danh_muc dm
-                ON sp.ma_danh_muc = dm.ma_danh_muc
-            LEFT JOIN thuong_hieu th
-                ON sp.ma_thuong_hieu = th.ma_thuong_hieu
-                AND th.trang_thai = 1
-            WHERE sp.ma_san_pham = ?
-                AND sp.trang_thai = 1
-                AND dm.trang_thai = 1
-                AND EXISTS (
-                    SELECT 1
-                    FROM bien_the_san_pham bt
-                    WHERE bt.ma_san_pham = sp.ma_san_pham
+    // Lay chi tiet san pham theo ID
+    public function getProductById($id)
+    {
+        $sql = "SELECT sp.*,
+                       dm.ten_danh_muc,
+                       th.ten_thuong_hieu
+                FROM san_pham sp
+                INNER JOIN danh_muc dm
+                    ON sp.ma_danh_muc = dm.ma_danh_muc
+                LEFT JOIN thuong_hieu th
+                    ON sp.ma_thuong_hieu = th.ma_thuong_hieu
+                    AND th.trang_thai = 1
+                WHERE sp.ma_san_pham = ?
+                    AND sp.trang_thai = 1
+                    AND dm.trang_thai = 1
+                    AND EXISTS (
+                        SELECT 1
+                        FROM bien_the_san_pham bt
+                        WHERE bt.ma_san_pham = sp.ma_san_pham
+                        AND bt.trang_thai = 1
+                    )";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_assoc();
+    }
+
+    // Lay cac bien the cua san pham
+    public function getProductVariants($id)
+    {
+        $sql = "SELECT
+                    bt.ma_bien_the,
+                    bt.ma_san_pham,
+                    bt.ma_sku,
+                    bt.ma_kich_thuoc,
+                    bt.ma_mau_sac,
+                    kt.ten_kich_thuoc,
+                    ms.ten_mau_sac,
+                    ms.ma_mau_hex,
+                    bt.gia_ban,
+                    bt.gia_khuyen_mai,
+                    bt.so_luong_ton,
+                    bt.so_luong_giu,
+
+                    GREATEST(
+                        CAST(bt.so_luong_ton AS SIGNED)
+                        - CAST(bt.so_luong_giu AS SIGNED),
+                        0
+                    ) AS ton_kha_dung,
+
+                    CASE
+                        WHEN bt.gia_khuyen_mai IS NOT NULL
+                            AND bt.gia_khuyen_mai >= 0
+                            AND bt.gia_khuyen_mai < bt.gia_ban
+                        THEN bt.gia_khuyen_mai
+                        ELSE bt.gia_ban
+                    END AS gia_hien_tai
+
+                FROM bien_the_san_pham bt
+                INNER JOIN kich_thuoc kt
+                    ON bt.ma_kich_thuoc = kt.ma_kich_thuoc
+                INNER JOIN mau_sac ms
+                    ON bt.ma_mau_sac = ms.ma_mau_sac
+                WHERE bt.ma_san_pham = ?
                     AND bt.trang_thai = 1
-                )";
+                ORDER BY kt.thu_tu, ms.ten_mau_sac";
 
-    $stmt = $this->conn->prepare($sql);
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
 
-    return $stmt->get_result()->fetch_assoc();
-}
-
-// Lay cac bien the cua san pham
-public function getProductVariants($id)
-{
-    $sql = "SELECT
-                bt.ma_bien_the,
-                bt.ma_san_pham,
-                bt.ma_sku,
-                bt.ma_kich_thuoc,
-                bt.ma_mau_sac,
-                kt.ten_kich_thuoc,
-                ms.ten_mau_sac,
-                ms.ma_mau_hex,
-                bt.gia_ban,
-                bt.gia_khuyen_mai,
-                bt.so_luong_ton,
-                bt.so_luong_giu,
-
-                GREATEST(
-                    CAST(bt.so_luong_ton AS SIGNED)
-                    - CAST(bt.so_luong_giu AS SIGNED),
-                    0
-                ) AS ton_kha_dung,
-
-                CASE
-                    WHEN bt.gia_khuyen_mai IS NOT NULL
-                        AND bt.gia_khuyen_mai >= 0
-                        AND bt.gia_khuyen_mai < bt.gia_ban
-                    THEN bt.gia_khuyen_mai
-                    ELSE bt.gia_ban
-                END AS gia_hien_tai
-
-            FROM bien_the_san_pham bt
-            INNER JOIN kich_thuoc kt
-                ON bt.ma_kich_thuoc = kt.ma_kich_thuoc
-            INNER JOIN mau_sac ms
-                ON bt.ma_mau_sac = ms.ma_mau_sac
-            WHERE bt.ma_san_pham = ?
-                AND bt.trang_thai = 1
-            ORDER BY kt.thu_tu, ms.ten_mau_sac";
-
-    $stmt = $this->conn->prepare($sql);
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-
-    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-}
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
 
     // Lay danh sach hinh anh san pham
     public function getProductImages($id)

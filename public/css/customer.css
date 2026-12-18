@@ -230,4 +230,224 @@
                 padding: 20px;
             }
         }
+        /* Banner trang chu */
+
+        .fashion-banner {
+            display: flex;
+            align-items: stretch;
+            background: #eee8df;
+        }
+
+        .banner-content {
+            width: 45%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .banner-content h1 {
+            font-size: 45px;
+            letter-spacing: 3px;
+            margin: 0 0 20px;
+        }
+
+        .banner-content h2 {
+            font-size: 26px;
+            font-weight: normal;
+        }
+
+        .banner-content p {
+            color: #666;
+            font-size: 17px;
+        }
+
+        .banner-button {
+            background: #222;
+            color: white;
+            padding: 15px 25px;
+            text-decoration: none;
+            align-self: flex-start;
+            margin-top: 20px;
+        }
+
+        .banner-button:hover {
+            background: #555;
+        }
+
+        .banner-image {
+            width: 55%;
+        }
+
+        .banner-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            object-position: center 60%;
+            display: block;
+        }
+
+        /* Hien thi tren dien thoai */
+
+        @media (max-width: 600px) {
         
+            .fashion-banner {
+                flex-direction: column;
+            }
+        
+            .banner-content,
+            .banner-image {
+                width: 100%;
+            }
+        
+            .banner-content {
+                padding: 30px;
+            }
+        
+            .banner-content h1 {
+                font-size: 30px;
+            }
+        
+            .banner-image img {
+                min-height: 0;
+                height: 250px;
+            }
+        }
+        /* Trang tri the san pham */
+
+        #products .product-card {
+            position: relative;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        #products .product-card:hover {
+            border-color: #999;
+            box-shadow: 0 4px 10px #ddd;
+        }
+
+        #products .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+        }
+
+        #products .product-placeholder {
+            height: 200px;
+        }
+
+        #products .product-card h3 {
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        #products .price {
+            color: #c62828;
+            font-weight: bold;
+        }
+        /* Nut san pham yeu thich */
+
+        .favorite-form {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .favorite-button {
+            width: 35px;
+            height: 35px;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            background: white;
+            color: #555;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .favorite-button:hover {
+            color: red;
+            border-color: red;
+        }
+
+        .favorite-button.active {
+            color: red;
+        }
+
+        .favorite-message {
+            background: #e8f5e9;
+            color: #256029;
+            padding: 12px;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        /* Footer website */
+
+        .store-footer {
+            background: #222;
+            color: white;
+            padding: 40px 30px 20px;
+            margin-top: 40px;
+            text-align: left;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .footer-column {
+            flex: 1;
+            min-width: 180px;
+        }
+        
+        .footer-column h3 {
+            font-size: 18px;
+            margin: 0 0 20px;
+        }
+        
+        .footer-column p {
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+        
+        .footer-column a {
+            display: block;
+            color: #ccc;
+            text-decoration: none;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .footer-column a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid #555;
+            margin-top: 30px;
+            padding-top: 15px;
+            text-align: center;
+            color: #ccc;
+            font-size: 14px;
+        }
+        
+        /* Footer tren dien thoai */
+        
+        @media (max-width: 600px) {
+        
+            .footer-content {
+                flex-direction: column;
+            }
+        
+            .store-footer {
+                padding: 25px 20px;
+            }
+        }

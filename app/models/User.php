@@ -36,6 +36,15 @@ class User
         return $stmt->get_result()->fetch_assoc();
     }
 
+    // Kiem tra mat khau truoc khi ma hoa
+    public function isValidPassword($password)
+    {
+        return is_string($password)
+            && strlen($password) >= 8
+            && strlen($password) <= 72
+            && strpos($password, "\0") === false;
+    }
+
     // Dang ky tai khoan
     public function register($email, $password, $name, $phone)
     {
@@ -43,7 +52,7 @@ class User
         $name = trim($name);
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)
-            || $name == "" || strlen($password) < 8) {
+            || $name == "" || !$this->isValidPassword($password)) {
             return false;
         }
 
@@ -74,6 +83,10 @@ class User
     // Kiem tra dang nhap
     public function login($email, $password)
     {
+        if (!is_string($password)) {
+            return false;
+        }
+
         $user = $this->findByEmail($email);
 
         if (!$user) {
@@ -120,6 +133,10 @@ class User
     // Doi mat khau
     public function changePassword($id, $oldPass, $newPass)
     {
+        if (!is_string($oldPass) || !$this->isValidPassword($newPass)) {
+            return false;
+        }
+
         $user = $this->findById($id);
 
         if (!$user) {
@@ -131,10 +148,6 @@ class User
             $oldPass,
             $user['mat_khau_hash']
         )) {
-            return false;
-        }
-
-        if (strlen($newPass) < 8) {
             return false;
         }
 
@@ -151,77 +164,77 @@ class User
         return $stmt->execute();
     }
 
-// Tao token dat lai mat khau
-public function createPasswordResetToken($email)
-{
-    $token = bin2hex(random_bytes(32));
-    $tokenHash = hash('sha256', $token);
+    // Tao token dat lai mat khau
+    public function createPasswordResetToken($email)
+    {
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
 
-    $sql = "UPDATE nguoi_dung
-            SET token_dat_lai_mat_khau = ?,
-                han_token_dat_lai = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
-            WHERE email = ?
-            AND trang_thai = 1
-            AND vai_tro = 'customer'";
+        $sql = "UPDATE nguoi_dung
+                SET token_dat_lai_mat_khau = ?,
+                    han_token_dat_lai = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                WHERE email = ?
+                AND trang_thai = 1
+                AND vai_tro = 'customer'";
 
-    $stmt = $this->conn->prepare($sql);
-    $stmt->bind_param("ss", $tokenHash, $email);
-    $stmt->execute();
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("ss", $tokenHash, $email);
+        $stmt->execute();
 
-    return $stmt->affected_rows === 1 ? $token : null;
-}
-
-// Kiem tra token dat lai mat khau
-public function isPasswordResetTokenValid($token)
-{
-    if (!preg_match('/\A[0-9a-f]{64}\z/', $token)) {
-        return false;
+        return $stmt->affected_rows === 1 ? $token : null;
     }
 
-    $tokenHash = hash('sha256', $token);
+    // Kiem tra token dat lai mat khau
+    public function isPasswordResetTokenValid($token)
+    {
+        if (!preg_match('/\A[0-9a-f]{64}\z/', $token)) {
+            return false;
+        }
 
-    $sql = "SELECT ma_nguoi_dung
-            FROM nguoi_dung
-            WHERE token_dat_lai_mat_khau = ?
-            AND han_token_dat_lai > NOW()
-            AND trang_thai = 1
-            AND vai_tro = 'customer'";
+        $tokenHash = hash('sha256', $token);
 
-    $stmt = $this->conn->prepare($sql);
-    $stmt->bind_param("s", $tokenHash);
-    $stmt->execute();
+        $sql = "SELECT ma_nguoi_dung
+                FROM nguoi_dung
+                WHERE token_dat_lai_mat_khau = ?
+                AND han_token_dat_lai > NOW()
+                AND trang_thai = 1
+                AND vai_tro = 'customer'";
 
-    return $stmt->get_result()->num_rows === 1;
-}
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $tokenHash);
+        $stmt->execute();
 
-// Dat lai mat khau moi
-public function resetPasswordByToken($token, $newPassword)
-{
-    if (!preg_match('/\A[0-9a-f]{64}\z/', $token)) {
-        return false;
+        return $stmt->get_result()->num_rows === 1;
     }
 
-    if (strlen($newPassword) < 8 || strlen($newPassword) > 72) {
-        return false;
+    // Dat lai mat khau moi
+    public function resetPasswordByToken($token, $newPassword)
+    {
+        if (!preg_match('/\A[0-9a-f]{64}\z/', $token)) {
+            return false;
+        }
+
+        if (!$this->isValidPassword($newPassword)) {
+            return false;
+        }
+
+        $tokenHash = hash('sha256', $token);
+        $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+        $sql = "UPDATE nguoi_dung
+                SET mat_khau_hash = ?,
+                    token_dat_lai_mat_khau = NULL,
+                    han_token_dat_lai = NULL
+                WHERE token_dat_lai_mat_khau = ?
+                AND han_token_dat_lai > NOW()
+                AND trang_thai = 1
+                AND vai_tro = 'customer'";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("ss", $passwordHash, $tokenHash);
+        $stmt->execute();
+
+        return $stmt->affected_rows === 1;
     }
-
-    $tokenHash = hash('sha256', $token);
-    $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
-
-    $sql = "UPDATE nguoi_dung
-            SET mat_khau_hash = ?,
-                token_dat_lai_mat_khau = NULL,
-                han_token_dat_lai = NULL
-            WHERE token_dat_lai_mat_khau = ?
-            AND han_token_dat_lai > NOW()
-            AND trang_thai = 1
-            AND vai_tro = 'customer'";
-
-    $stmt = $this->conn->prepare($sql);
-    $stmt->bind_param("ss", $passwordHash, $tokenHash);
-    $stmt->execute();
-
-    return $stmt->affected_rows === 1;
-}
 }
 ?>

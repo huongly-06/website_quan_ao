@@ -35,7 +35,7 @@
         </a>
     </p>
     <p>
-    <a href="/website_quan_ao/app/controllers/AuthController.php?action=forgot_password">
+    <a href="AuthController.php?action=forgot_password">
         Quên mật khẩu?
     </a>
 </p>

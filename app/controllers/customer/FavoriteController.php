@@ -2,7 +2,7 @@
 
 session_start();
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/User.php';
 require_once __DIR__ . '/../../models/Product.php';
 require_once __DIR__ . '/../../models/Favorite.php';
@@ -105,13 +105,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             . $productId
         );
 
+    } elseif (($_POST['return_to'] ?? '') === 'home') {
+        
+        $categoryId = (int) ($_POST['category'] ?? 0);
+        
+        if ($categoryId > 0) {
+        
+            header(
+                'Location: HomeController.php?category='
+                . $categoryId . '#products'
+            );
+        
+        } else {
+        
+            header('Location: HomeController.php#products');
+        }
+        
     } else {
-
+        
         header('Location: FavoriteController.php');
     }
+        exit;
+    }
 
-    exit;
-}
+    
 
 // Lay danh sach yeu thich
 $products = $favoriteModel->getByUser($userId);

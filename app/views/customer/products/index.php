@@ -3,10 +3,10 @@
 $productUrl = $baseUrl . '/app/controllers/customer/ProductController.php';
 
 $filterGroups = [
-    'category' => ['Danh mục', $categories, 'ma_danh_muc', 'ten_danh_muc'],
-    'brand' => ['Thương hiệu', $brands, 'ma_thuong_hieu', 'ten_thuong_hieu'],
-    'size' => ['Kích thước', $sizes, 'ma_kich_thuoc', 'ten_kich_thuoc'],
-    'color' => ['Màu sắc', $colors, 'ma_mau_sac', 'ten_mau_sac']
+    'category' => ['label' => 'Danh mục', 'items' => $categories, 'id' => 'ma_danh_muc', 'name' => 'ten_danh_muc'],
+    'brand' => ['label' => 'Thương hiệu', 'items' => $brands, 'id' => 'ma_thuong_hieu', 'name' => 'ten_thuong_hieu'],
+    'size' => ['label' => 'Kích thước', 'items' => $sizes, 'id' => 'ma_kich_thuoc', 'name' => 'ten_kich_thuoc'],
+    'color' => ['label' => 'Màu sắc', 'items' => $colors, 'id' => 'ma_mau_sac', 'name' => 'ten_mau_sac']
 ];
 
 ?>
@@ -36,22 +36,22 @@ $filterGroups = [
                 <?php foreach ($filterGroups as $field => $group): ?>
 
                     <label for="<?= $field ?>">
-                        <?= $group[0] ?>
+                        <?= $group['label'] ?>
                     </label>
 
                     <select name="<?= $field ?>" id="<?= $field ?>">
 
                         <option value="">Tất cả</option>
 
-                        <?php foreach ($group[1] as $item): ?>
+                        <?php foreach ($group['items'] as $item): ?>
 
                             <option
-                                value="<?= (int) $item[$group[2]] ?>"
+                                value="<?= (int) $item[$group['id']] ?>"
                                 <?= (string) $filters[$field] ===
-                                    (string) $item[$group[2]]
+                                    (string) $item[$group['id']]
                                     ? 'selected' : '' ?>>
 
-                                <?= htmlspecialchars($item[$group[3]]) ?>
+                                <?= htmlspecialchars($item[$group['name']]) ?>
 
                             </option>
 

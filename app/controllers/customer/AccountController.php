@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/User.php';
 
 // Khoi tao session
@@ -35,7 +35,6 @@ if (empty($_SESSION['profile_token'])) {
 $message = $_SESSION['profile_message'] ?? '';
 unset($_SESSION['profile_message']);
 
-// Xu ly cap nhat thong tin ca nhan
 // Quan ly dia chi
 if (($_GET['action'] ?? '') == 'addresses') {
 
@@ -167,13 +166,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST'
     $newPass = $_POST['mat_khau_moi'] ?? '';
     $confirm = $_POST['xac_nhan_mat_khau'] ?? '';
 
-    if ($newPass != $confirm) {
+    if ($newPass !== $confirm) {
 
         $message = "Mật khẩu xác nhận không khớp";
 
-    } elseif (strlen($newPass) < 8) {
+    } elseif (!$userModel->isValidPassword($newPass)) {
 
-        $message = "Mật khẩu mới phải có ít nhất 8 ký tự";
+        $message = "Mật khẩu mới phải từ 8 đến 72 byte";
 
     } elseif ($userModel->changePassword(
         $id, $oldPass, $newPass

@@ -14,7 +14,7 @@
             href="<?= htmlspecialchars($baseUrl) ?>/public/css/base.css">
 
         <link rel="stylesheet"
-            href="<?= htmlspecialchars($baseUrl) ?>/public/css/customer.css">
+            href="<?= htmlspecialchars($baseUrl) ?>/public/css/customer.css?v=2">
         <link rel="stylesheet"
             href="<?= htmlspecialchars($baseUrl) ?>/public/css/catalog.css">
 </head>

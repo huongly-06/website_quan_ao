@@ -3,7 +3,7 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 // Goi file ket noi database va model User
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../models/User.php';
 
 // Khoi tao session
@@ -113,9 +113,8 @@ if ($action === 'forgot_password' || $action === 'reset_password') {
             } elseif (!is_string($password) || !is_string($confirmPassword)) {
                 $error = 'Mat khau khong hop le.';
 
-            } elseif (strlen($password) < 8 || strlen($password) > 72
-                || str_contains($password, "\0")) {
-                $error = 'Mat khau phai tu 8 den 72 byte.';
+            } elseif (!$userModel->isValidPassword($password)) {
+                $error = 'Mật khẩu phải từ 8 đến 72 byte.';
 
             } elseif ($password !== $confirmPassword) {
                 $error = 'Xac nhan mat khau khong khop.';
@@ -136,7 +135,7 @@ if ($action === 'forgot_password' || $action === 'reset_password') {
         require __DIR__ . '/../views/auth/reset_password.php';
         exit;
     }
-    }
+}
 
 // Xu ly dang ky
 if ($action == 'register' && $_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -147,14 +146,14 @@ if ($action == 'register' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $confirm = $_POST['xac_nhan_mat_khau'] ?? '';
     $phone = trim($_POST['so_dien_thoai'] ?? '');
 
-    if ($password != $confirm) {
+    if ($password !== $confirm) {
         echo "Mat khau xac nhan khong khop";
         exit;
     }
 
     if ($name == '' || !filter_var($email, FILTER_VALIDATE_EMAIL)
-        || strlen($password) < 8) {
-        echo "Thong tin dang ky khong hop le";
+        || !$userModel->isValidPassword($password)) {
+        echo "Thông tin đăng ký không hợp lệ. Mật khẩu từ 8 đến 72 byte.";
         exit;
     }
 

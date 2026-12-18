@@ -8,14 +8,12 @@
 
     <link rel="stylesheet" href="../../public/css/customer.css">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
 </head>
 <body class="customer-form-page">
     <div class="register-box form-card">
         <h2>ĐĂNG KÝ TÀI KHOẢN</h2>
 
-        <form action="/website_quan_ao/app/controllers/AuthController.php?action=register" method="POST">
+        <form action="AuthController.php?action=register" method="POST">
 
             <input type="text" name="ho_ten"
                    placeholder="Họ và tên" required>
@@ -39,7 +37,7 @@
 
         <p>
             Đã có tài khoản?
-            <a href="/website_quan_ao/app/controllers/AuthController.php?action=login">
+            <a href="AuthController.php?action=login">
                 Đăng nhập
             </a>
         </p>        
