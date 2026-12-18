@@ -23,7 +23,11 @@ class Router
                 break;
 
             case 'donhang':
-                echo "Quản lý đơn hàng";
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->index($conn);
                 break;
 
             case 'dangnhap':
@@ -68,6 +72,30 @@ class Router
 
                 $controller = new OrderController();
                 $controller->checkout($conn);
+                break;
+
+            case 'tao_donhang':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->datHang($conn);
+                break;
+
+            case 'dathang_thanhcong':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->thanhCong();
+                break;
+
+            case 'chitiet_donhang':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->chiTiet($conn);
                 break;
 
             default:

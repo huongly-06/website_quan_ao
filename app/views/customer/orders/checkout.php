@@ -79,6 +79,23 @@
 
 <h1>Đặt hàng</h1>
 
+<?php
+
+if (isset($_SESSION['thong_bao_dat_hang'])) {
+
+    echo '<p style="color: red;">';
+
+    echo htmlspecialchars(
+        $_SESSION['thong_bao_dat_hang']
+    );
+
+    echo '</p>';
+
+    unset($_SESSION['thong_bao_dat_hang']);
+}
+
+?>
+
 <form action="index.php?page_layout=tao_donhang"
       method="POST">
 
@@ -242,12 +259,8 @@
 
             </p>
 
-            <button type="submit"
-                    class="btn-dat-hang"
-                    disabled>
-
+            <button type="submit" class="btn-dat-hang">
                 Đặt hàng
-
             </button>
 
         </div>
