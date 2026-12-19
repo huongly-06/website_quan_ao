@@ -130,6 +130,14 @@ class Router
                 $controller->capNhatTrangThai($conn);
                 break;
 
+            case 'admin_thongke':
+                require_once __DIR__
+                    . '/../controllers/admin/OrderController.php';
+
+                $controller = new AdminOrderController();
+                $controller->thongKe($conn);
+                break;
+
             default:
                 http_response_code(404);
                 echo "Không tìm thấy trang";

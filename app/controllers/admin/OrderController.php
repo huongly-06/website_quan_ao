@@ -161,4 +161,17 @@ class AdminOrderController extends Controller
             . $maDonHang
         );
     }
+
+    public function thongKe($conn)
+    {
+        $this->kiemTraAdmin($conn);
+
+        $order = new Order($conn);
+
+        $thongKe = $order->thongKeTongQuan();
+
+        $this->view('admin/orders/statistics', [
+            'thongKe' => $thongKe
+        ]);
+    }
 }

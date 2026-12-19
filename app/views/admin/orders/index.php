@@ -115,6 +115,10 @@
 <div class="container">
 
     <h1>Quản lý đơn hàng</h1>
+    <a href="index.php?page_layout=admin_thongke"
+    class="btn">
+        Thống kê bán hàng
+    </a>
 
     <form method="GET" action="index.php" class="filter-form">
 

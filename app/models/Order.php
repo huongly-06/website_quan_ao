@@ -927,4 +927,62 @@ class Order extends Model
 
         return $this->layDanhSach($sql);
     }
+
+    public function thongKeTongQuan()
+    {
+        // Thống kê số lượng đơn hàng
+        $sql = "SELECT
+                    COUNT(*) AS tong_don_hang,
+
+                    COALESCE(SUM(
+                        CASE
+                            WHEN trang_thai_don_hang = 'pending'
+                            THEN 1 ELSE 0
+                        END
+                    ), 0) AS cho_xac_nhan,
+
+                    COALESCE(SUM(
+                        CASE
+                            WHEN trang_thai_don_hang = 'shipping'
+                            THEN 1 ELSE 0
+                        END
+                    ), 0) AS dang_giao,
+
+                    COALESCE(SUM(
+                        CASE
+                            WHEN trang_thai_don_hang = 'delivered'
+                            THEN 1 ELSE 0
+                        END
+                    ), 0) AS giao_thanh_cong,
+
+                    COALESCE(SUM(
+                        CASE
+                            WHEN trang_thai_don_hang = 'cancelled'
+                            THEN 1 ELSE 0
+                        END
+                    ), 0) AS da_huy
+
+                FROM don_hang";
+
+        $result = $this->truyVan($sql);
+
+        $thongKe = mysqli_fetch_assoc($result);
+
+        // Thống kê tổng tiền COD đã thu
+        $sql = "SELECT COALESCE(SUM(so_tien), 0)
+                    AS tong_tien_da_thu
+                FROM thanh_toan
+                WHERE loai_giao_dich = 'charge'
+                AND phuong_thuc = 'cod'
+                AND trang_thai = 'success'";
+
+        $result = $this->truyVan($sql);
+
+        $thanhToan = mysqli_fetch_assoc($result);
+
+        $thongKe['tong_tien_da_thu'] =
+            $thanhToan['tong_tien_da_thu'];
+
+        return $thongKe;
+    }
 }
