@@ -604,4 +604,102 @@ class Order extends Model
 
         return mysqli_fetch_assoc($result);
     }
+
+    public function capNhatTrangThaiAdmin(
+        $maDonHang,
+        $trangThaiMoi,
+        $maAdmin
+    ) {
+        $maDonHang = (int)$maDonHang;
+        $maAdmin = (int)$maAdmin;
+
+        mysqli_begin_transaction($this->conn);
+
+        try {
+            // Lấy thông tin đơn hàng
+            $sql = "SELECT trang_thai_don_hang,
+                        ngay_xuat_kho
+                    FROM don_hang
+                    WHERE ma_don_hang = $maDonHang
+                    FOR UPDATE";
+
+            $result = $this->truyVan($sql);
+            $donHang = mysqli_fetch_assoc($result);
+
+            if (!$donHang) {
+                throw new Exception('Đơn hàng không tồn tại');
+            }
+
+            $trangThaiCu = $donHang['trang_thai_don_hang'];
+
+            // Kiểm tra trạng thái hợp lệ
+            if ($trangThaiCu == 'pending'
+                && $trangThaiMoi == 'confirmed') {
+
+                $ghiChu = 'Admin xác nhận đơn hàng';
+
+                $sql = "UPDATE don_hang
+                        SET trang_thai_don_hang = 'confirmed',
+                            ngay_xac_nhan = NOW()
+                        WHERE ma_don_hang = $maDonHang";
+
+            } elseif ($trangThaiCu == 'confirmed'
+                && $trangThaiMoi == 'packing') {
+
+                $ghiChu = 'Admin chuyển sang đóng gói';
+
+                $sql = "UPDATE don_hang
+                        SET trang_thai_don_hang = 'packing'
+                        WHERE ma_don_hang = $maDonHang";
+
+            } else {
+                throw new Exception(
+                    'Không thể chuyển sang trạng thái này'
+                );
+            }
+
+            if ($donHang['ngay_xuat_kho'] !== null) {
+                throw new Exception('Đơn hàng đã xuất kho');
+            }
+
+            // Cập nhật trạng thái đơn hàng
+            $this->truyVan($sql);
+
+            // Lưu lịch sử thay đổi
+            $sql = "INSERT INTO lich_su_trang_thai_don_hang
+                    (
+                        ma_don_hang,
+                        trang_thai_cu,
+                        trang_thai_moi,
+                        nguoi_thay_doi,
+                        ghi_chu
+                    )
+                    VALUES
+                    (
+                        $maDonHang,
+                        '$trangThaiCu',
+                        '$trangThaiMoi',
+                        $maAdmin,
+                        '$ghiChu'
+                    )";
+
+            $this->truyVan($sql);
+
+            mysqli_commit($this->conn);
+
+            return [
+                'success' => true,
+                'message' => 'Cập nhật trạng thái thành công'
+            ];
+
+        } catch (Exception $e) {
+
+            mysqli_rollback($this->conn);
+
+            return [
+                'success' => false,
+                'message' => $e->getMessage()
+            ];
+        }
+    }
 }

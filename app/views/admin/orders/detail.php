@@ -125,6 +125,36 @@ $phuongThucThanhToan = [
         .btn-huy:hover {
             background: #bb2d3b;
         }
+
+        .btn-cap-nhat {
+            background-color: #198754;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn-cap-nhat:hover {
+            background-color: #146c43;
+        }
+
+        .thong-bao-thanh-cong {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .thong-bao-loi {
+            background-color: #f8d7da;
+            color: #842029;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
     </style>
 
 </head>
@@ -134,6 +164,24 @@ $phuongThucThanhToan = [
 <div class="container">
 
     <h1>Chi tiết đơn hàng</h1>
+
+    <?php if (isset($_SESSION['thong_bao_don_hang'])) { ?>
+
+        <?php
+        $thongBao = $_SESSION['thong_bao_don_hang'];
+        ?>
+
+        <div class="<?php echo $thongBao['success']
+            ? 'thong-bao-thanh-cong'
+            : 'thong-bao-loi'; ?>">
+
+            <?php echo htmlspecialchars($thongBao['message']); ?>
+
+        </div>
+
+        <?php unset($_SESSION['thong_bao_don_hang']); ?>
+
+    <?php } ?>
 
     <p>
         <strong>Mã đơn hàng:</strong>
@@ -345,6 +393,51 @@ $phuongThucThanhToan = [
     <a href="index.php?page_layout=admin_donhang" class="btn">
         Quay lại quản lý đơn hàng
     </a>
+
+    <?php
+    $trangThaiHienTai = $donHang['trang_thai_don_hang'];
+
+    $trangThaiTiepTheo = '';
+    $tenNut = '';
+
+    if ($trangThaiHienTai == 'pending') {
+
+        $trangThaiTiepTheo = 'confirmed';
+        $tenNut = 'Xác nhận đơn hàng';
+
+    } elseif ($trangThaiHienTai == 'confirmed') {
+
+        $trangThaiTiepTheo = 'packing';
+        $tenNut = 'Chuyển sang đóng gói';
+    }
+    ?>
+
+    <?php if ($trangThaiTiepTheo != '') { ?>
+
+        <form action="index.php?page_layout=admin_capnhat_trangthai"
+            method="POST"
+            style="display: inline-block;"
+            onsubmit="return confirm('Bạn có chắc muốn cập nhật trạng thái?');">
+
+            <input type="hidden"
+                name="csrf_token"
+                value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
+            <input type="hidden"
+                name="ma_don_hang"
+                value="<?php echo $donHang['ma_don_hang']; ?>">
+
+            <input type="hidden"
+                name="trang_thai_moi"
+                value="<?php echo $trangThaiTiepTheo; ?>">
+
+            <button type="submit" class="btn-cap-nhat">
+                <?php echo $tenNut; ?>
+            </button>
+
+        </form>
+
+    <?php } ?>
 
 </div>
 

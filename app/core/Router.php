@@ -122,6 +122,14 @@ class Router
                 $controller->chiTiet($conn);
                 break;
 
+            case 'admin_capnhat_trangthai':
+                require_once __DIR__
+                    . '/../controllers/admin/OrderController.php';
+
+                $controller = new AdminOrderController();
+                $controller->capNhatTrangThai($conn);
+                break;
+
             default:
                 http_response_code(404);
                 echo "Không tìm thấy trang";

@@ -106,4 +106,54 @@ class AdminOrderController extends Controller
             'chiTiet' => $chiTiet
         ]);
     }
+
+    public function capNhatTrangThai($conn)
+    {
+        $this->kiemTraAdmin($conn);
+
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+            http_response_code(405);
+            exit('Phương thức không hợp lệ');
+        }
+
+        // Kiểm tra CSRF token
+        $token = $_POST['csrf_token'] ?? '';
+
+        if (!is_string($token)
+            || empty($_SESSION['csrf_token'])
+            || !hash_equals($_SESSION['csrf_token'], $token)) {
+
+            http_response_code(403);
+            exit('Yêu cầu không hợp lệ');
+        }
+
+        $maDonHang = filter_input(
+            INPUT_POST,
+            'ma_don_hang',
+            FILTER_VALIDATE_INT
+        );
+
+        $trangThaiMoi = $_POST['trang_thai_moi'] ?? '';
+
+        $maAdmin = (int)$_SESSION['ma_nguoi_dung'];
+
+        if (!$maDonHang || $maDonHang <= 0) {
+            exit('Mã đơn hàng không hợp lệ');
+        }
+
+        $order = new Order($conn);
+
+        $ketQua = $order->capNhatTrangThaiAdmin(
+            $maDonHang,
+            $trangThaiMoi,
+            $maAdmin
+        );
+
+        $_SESSION['thong_bao_don_hang'] = $ketQua;
+
+        $this->redirect(
+            'index.php?page_layout=admin_chitiet_donhang&id='
+            . $maDonHang
+        );
+    }
 }
