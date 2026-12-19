@@ -409,6 +409,11 @@ $phuongThucThanhToan = [
 
         $trangThaiTiepTheo = 'packing';
         $tenNut = 'Chuyển sang đóng gói';
+
+    } elseif ($trangThaiHienTai == 'packing') {
+
+        $trangThaiTiepTheo = 'shipping';
+        $tenNut = 'Xuất kho và giao hàng';
     }
     ?>
 

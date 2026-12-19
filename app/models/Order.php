@@ -651,7 +651,22 @@ class Order extends Model
                 $sql = "UPDATE don_hang
                         SET trang_thai_don_hang = 'packing'
                         WHERE ma_don_hang = $maDonHang";
+            } elseif ($trangThaiCu == 'packing'
+                && $trangThaiMoi == 'shipping') {
 
+                if ($donHang['ngay_xuat_kho'] !== null) {
+                    throw new Exception('Đơn hàng đã xuất kho');
+                }
+
+                // Xử lý xuất kho
+                $this->xuLyXuatKho($maDonHang, $maAdmin);
+
+                $ghiChu = 'Admin xuất kho và giao hàng';
+
+                $sql = "UPDATE don_hang
+                        SET trang_thai_don_hang = 'shipping',
+                            ngay_xuat_kho = NOW()
+                        WHERE ma_don_hang = $maDonHang";
             } else {
                 throw new Exception(
                     'Không thể chuyển sang trạng thái này'
@@ -700,6 +715,105 @@ class Order extends Model
                 'success' => false,
                 'message' => $e->getMessage()
             ];
+        }
+    }
+
+    private function xuLyXuatKho($maDonHang, $maAdmin)
+    {
+        // Lấy danh sách sản phẩm trong đơn hàng
+        $sql = "SELECT ma_bien_the, so_luong
+                FROM chi_tiet_don_hang
+                WHERE ma_don_hang = $maDonHang
+                ORDER BY ma_bien_the ASC";
+
+        $danhSach = $this->truyVan($sql);
+
+        if (mysqli_num_rows($danhSach) == 0) {
+            throw new Exception('Đơn hàng không có sản phẩm');
+        }
+
+        while ($chiTiet = mysqli_fetch_assoc($danhSach)) {
+
+            $maBienThe = (int)$chiTiet['ma_bien_the'];
+            $soLuong = (int)$chiTiet['so_luong'];
+
+            if ($soLuong <= 0) {
+                throw new Exception('Số lượng không hợp lệ');
+            }
+
+            // Lấy thông tin tồn kho
+            $sql = "SELECT so_luong_ton, so_luong_giu
+                    FROM bien_the_san_pham
+                    WHERE ma_bien_the = $maBienThe
+                    FOR UPDATE";
+
+            $result = $this->truyVan($sql);
+            $bienThe = mysqli_fetch_assoc($result);
+
+            if (!$bienThe) {
+                throw new Exception('Biến thể không tồn tại');
+            }
+
+            $tonTruoc = (int)$bienThe['so_luong_ton'];
+            $soLuongGiu = (int)$bienThe['so_luong_giu'];
+
+            // Kiểm tra số lượng
+            if ($tonTruoc < $soLuong
+                || $soLuongGiu < $soLuong
+                || $tonTruoc < $soLuongGiu) {
+
+                throw new Exception(
+                    'Dữ liệu tồn kho hoặc số lượng giữ không hợp lệ'
+                );
+            }
+
+            $tonSau = $tonTruoc - $soLuong;
+
+            // Cập nhật tồn kho và số lượng giữ
+            $sql = "UPDATE bien_the_san_pham
+                    SET so_luong_ton = so_luong_ton - $soLuong,
+                        so_luong_giu = so_luong_giu - $soLuong
+                    WHERE ma_bien_the = $maBienThe";
+
+            $this->truyVan($sql);
+
+            // Ghi nhận giá vốn tại thời điểm xuất kho
+            $sql = "UPDATE chi_tiet_don_hang ct
+                    JOIN bien_the_san_pham bt
+                        ON ct.ma_bien_the = bt.ma_bien_the
+                    SET ct.gia_von_don_vi = bt.gia_von_binh_quan
+                    WHERE ct.ma_don_hang = $maDonHang
+                    AND ct.ma_bien_the = $maBienThe";
+
+            $this->truyVan($sql);
+
+            // Lưu lịch sử xuất kho
+            $sql = "INSERT INTO lich_su_ton_kho
+                    (
+                        ma_bien_the,
+                        loai_giao_dich,
+                        so_luong_thay_doi,
+                        ton_truoc,
+                        ton_sau,
+                        loai_tham_chieu,
+                        ma_tham_chieu,
+                        nguoi_tao,
+                        ghi_chu
+                    )
+                    VALUES
+                    (
+                        $maBienThe,
+                        'sale',
+                        -$soLuong,
+                        $tonTruoc,
+                        $tonSau,
+                        'order',
+                        $maDonHang,
+                        $maAdmin,
+                        'Xuất kho đơn hàng'
+                    )";
+
+            $this->truyVan($sql);
         }
     }
 }
