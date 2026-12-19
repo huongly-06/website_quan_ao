@@ -69,6 +69,43 @@
             background: #f8d7da;
             color: #842029;
         }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        .filter-form input[type="text"],
+        .filter-form select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .filter-form input[type="text"] {
+            width: 320px;
+            max-width: 100%;
+        }
+
+        .filter-form button,
+        .btn-reset {
+            padding: 12px 20px;
+            background: #222;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-reset {
+            background: #777;
+        }
     </style>
 
 </head>
@@ -78,6 +115,52 @@
 <div class="container">
 
     <h1>Quản lý đơn hàng</h1>
+
+    <form method="GET" action="index.php" class="filter-form">
+
+        <input type="hidden"
+            name="page_layout"
+            value="admin_donhang">
+
+        <input type="text"
+            name="tu_khoa"
+            placeholder="Nhập mã đơn hàng hoặc tên khách hàng"
+            value="<?php echo htmlspecialchars($data['tuKhoa'] ?? ''); ?>">
+
+        <select name="trang_thai">
+            <?php
+            $cacTrangThai = [
+                '' => 'Tất cả trạng thái',
+                'pending' => 'Chờ xác nhận',
+                'confirmed' => 'Đã xác nhận',
+                'packing' => 'Đang đóng gói',
+                'shipping' => 'Đang giao hàng',
+                'delivered' => 'Đã giao hàng',
+                'cancelled' => 'Đã hủy',
+                'returned' => 'Đã trả hàng'
+            ];
+
+            foreach ($cacTrangThai as $giaTri => $ten) {
+            ?>
+                <option value="<?php echo $giaTri; ?>"
+                    <?php
+                    if (($data['trangThai'] ?? '') == $giaTri) {
+                        echo 'selected';
+                    }
+                    ?>>
+                    <?php echo $ten; ?>
+                </option>
+            <?php } ?>
+        </select>
+
+        <button type="submit">Tìm kiếm</button>
+
+        <a href="index.php?page_layout=admin_donhang"
+        class="btn-reset">
+            Đặt lại
+        </a>
+
+    </form>
 
     <?php
 

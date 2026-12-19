@@ -545,10 +545,9 @@ class Order extends Model
     }
 
     // Lấy toàn bộ danh sách đơn hàng
-    public function layTatCaDonHang()
+    public function layTatCaDonHang($tuKhoa = '', $trangThai = '')
     {
-        $sql = "SELECT
-                    dh.ma_don_hang,
+        $sql = "SELECT dh.ma_don_hang,
                     dh.ma_tra_cuu,
                     nd.ho_ten,
                     dh.ngay_dat_hang,
@@ -556,14 +555,31 @@ class Order extends Model
                     dh.phuong_thuc_thanh_toan,
                     dh.trang_thai_thanh_toan,
                     dh.trang_thai_don_hang
-
                 FROM don_hang dh
-
                 JOIN nguoi_dung nd
                     ON dh.ma_nguoi_dung = nd.ma_nguoi_dung
+                WHERE 1 = 1";
 
-                ORDER BY dh.ngay_dat_hang DESC,
-                        dh.ma_don_hang DESC";
+        if ($tuKhoa != '') {
+            $tuKhoa = mysqli_real_escape_string(
+                $this->conn, $tuKhoa
+            );
+
+            $sql .= " AND (
+                dh.ma_tra_cuu LIKE '%$tuKhoa%'
+                OR nd.ho_ten LIKE '%$tuKhoa%'
+            )";
+        }
+
+        if ($trangThai != '') {
+            $trangThai = mysqli_real_escape_string(
+                $this->conn, $trangThai
+            );
+
+            $sql .= " AND dh.trang_thai_don_hang = '$trangThai'";
+        }
+
+        $sql .= " ORDER BY dh.ngay_dat_hang DESC";
 
         return $this->layDanhSach($sql);
     }

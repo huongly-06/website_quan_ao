@@ -34,18 +34,31 @@ class AdminOrderController extends Controller
     // Hiển thị danh sách đơn hàng
     public function index($conn)
     {
-        // Kiểm tra quyền Admin
         $this->kiemTraAdmin($conn);
 
-        // Khởi tạo Model
+        $tuKhoa = trim($_GET['tu_khoa'] ?? '');
+        $trangThai = $_GET['trang_thai'] ?? '';
+
+        $trangThaiHopLe = [
+            '', 'pending', 'confirmed',
+            'packing', 'shipping', 'delivered',
+            'cancelled', 'returned'
+        ];
+
+        if (!in_array($trangThai, $trangThaiHopLe)) {
+            $trangThai = '';
+        }
+
         $order = new Order($conn);
 
-        // Lấy toàn bộ đơn hàng
-        $danhSachDonHang = $order->layTatCaDonHang();
+        $danhSachDonHang = $order->layTatCaDonHang(
+            $tuKhoa, $trangThai
+        );
 
-        // Truyền dữ liệu sang View
         $this->view('admin/orders/index', [
-            'danhSachDonHang' => $danhSachDonHang
+            'danhSachDonHang' => $danhSachDonHang,
+            'tuKhoa' => $tuKhoa,
+            'trangThai' => $trangThai
         ]);
     }
 
