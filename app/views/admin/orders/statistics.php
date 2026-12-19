@@ -4,6 +4,9 @@ $thongKe = $data['thongKe'];
 $doanhThuTheoThang = $data['doanhThuTheoThang'];
 
 $nam = $data['nam'];
+$sanPhamBanChay = $data['sanPhamBanChay'];
+
+$loiNhuan = $data['loiNhuan'];
 
 $tongDoanhThuNam = 0;
 $doanhThuCaoNhat = 0;
@@ -309,6 +312,152 @@ foreach ($doanhThuTheoThang as $item) {
                             </div>
                         </td>
                     </tr>
+
+                <?php } ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="monthly-statistics">
+
+        <h2>Kết quả kinh doanh năm <?php echo $nam; ?></h2>
+
+        <div class="statistics">
+
+            <div class="card">
+
+                <h3>Doanh thu tiền hàng</h3>
+
+                <p class="blue">
+                    <?php
+                    echo number_format(
+                        $loiNhuan['doanh_thu'], 0, ',', '.'
+                    );
+                    ?> đ
+                </p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Tổng giá vốn</h3>
+
+                <p class="red">
+
+                    <?php if ($loiNhuan['thieu_gia_von'] > 0) { ?>
+
+                        Chưa đầy đủ
+
+                    <?php } else { ?>
+
+                        <?php
+                        echo number_format(
+                            $loiNhuan['tong_gia_von'], 0, ',', '.'
+                        );
+                        ?> đ
+
+                    <?php } ?>
+
+                </p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Lợi nhuận gộp</h3>
+
+                <p class="<?php
+                    echo $loiNhuan['loi_nhuan'] < 0
+                        ? 'red' : 'green';
+                ?>">
+
+                    <?php if ($loiNhuan['loi_nhuan'] === null) { ?>
+
+                        Chưa đủ dữ liệu
+
+                    <?php } else { ?>
+
+                        <?php
+                        echo number_format(
+                            $loiNhuan['loi_nhuan'], 0, ',', '.'
+                        );
+                        ?> đ
+
+                    <?php } ?>
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <?php if ($loiNhuan['thieu_gia_von'] > 0) { ?>
+
+            <p class="red">
+                Có chi tiết đơn hàng chưa có giá vốn hợp lệ.
+                Vui lòng kiểm tra dữ liệu xuất kho.
+            </p>
+
+        <?php } ?>
+    </div>
+
+    <div class="monthly-statistics">
+
+        <h2>Top 5 sản phẩm bán chạy</h2>
+
+        <table class="monthly-table">
+
+            <thead>
+                <tr>
+                    <th>Xếp hạng</th>
+                    <th>Mã sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Số lượng đã bán</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php if (empty($sanPhamBanChay)) { ?>
+
+                    <tr>
+                        <td colspan="4">
+                            Chưa có dữ liệu bán hàng
+                        </td>
+                    </tr>
+
+                <?php } else { ?>
+
+                    <?php foreach ($sanPhamBanChay as $i => $sp) { ?>
+
+                        <tr>
+
+                            <td>
+                                <?php echo $i + 1; ?>
+                            </td>
+
+                            <td>
+                                <?php echo $sp['ma_san_pham']; ?>
+                            </td>
+
+                            <td>
+                                <?php
+                                echo htmlspecialchars(
+                                    $sp['ten_san_pham']
+                                );
+                                ?>
+                            </td>
+
+                            <td>
+                                <?php echo $sp['so_luong_ban']; ?>
+                            </td>
+
+                        </tr>
+
+                    <?php } ?>
 
                 <?php } ?>
 

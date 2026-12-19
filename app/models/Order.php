@@ -1025,4 +1025,106 @@ class Order extends Model
 
         return $thongKe;
     }
+
+    public function thongKeSanPhamBanChay($nam)
+    {
+        $nam = (int)$nam;
+
+        $sql = "SELECT sp.ma_san_pham,
+                    sp.ten_san_pham,
+                    SUM(ct.so_luong) AS so_luong_ban
+
+                FROM chi_tiet_don_hang ct
+
+                JOIN don_hang dh
+                    ON ct.ma_don_hang = dh.ma_don_hang
+
+                JOIN bien_the_san_pham bt
+                    ON ct.ma_bien_the = bt.ma_bien_the
+
+                JOIN san_pham sp
+                    ON bt.ma_san_pham = sp.ma_san_pham
+
+                WHERE dh.trang_thai_don_hang = 'delivered'
+
+                AND dh.trang_thai_thanh_toan = 'paid'
+
+                AND YEAR(dh.ngay_giao_thanh_cong) = $nam
+
+                GROUP BY sp.ma_san_pham,
+                        sp.ten_san_pham
+
+                ORDER BY so_luong_ban DESC,
+                        sp.ma_san_pham ASC
+
+                LIMIT 5";
+
+        return $this->layDanhSach($sql);
+    }
+
+    public function thongKeLoiNhuan($nam)
+    {
+        $nam = (int)$nam;
+
+        // Tính doanh thu tiền hàng sau giảm giá
+        $sql = "SELECT COALESCE(
+                    SUM(tien_hang - tien_giam_gia), 0
+                ) AS doanh_thu
+
+                FROM don_hang
+
+                WHERE trang_thai_don_hang = 'delivered'
+
+                AND trang_thai_thanh_toan = 'paid'
+
+                AND YEAR(ngay_giao_thanh_cong) = $nam";
+
+        $result = $this->truyVan($sql);
+
+        $doanhThu = mysqli_fetch_assoc($result);
+
+        // Tính tổng giá vốn
+        $sql = "SELECT COALESCE(
+                    SUM(ct.so_luong * ct.gia_von_don_vi), 0
+                ) AS tong_gia_von,
+
+                COUNT(
+                    CASE
+                        WHEN ct.gia_von_don_vi IS NULL
+                        OR ct.gia_von_don_vi <= 0
+                        THEN 1
+                    END
+                ) AS thieu_gia_von
+
+                FROM chi_tiet_don_hang ct
+
+                JOIN don_hang dh
+                    ON ct.ma_don_hang = dh.ma_don_hang
+
+                WHERE dh.trang_thai_don_hang = 'delivered'
+
+                AND dh.trang_thai_thanh_toan = 'paid'
+
+                AND YEAR(dh.ngay_giao_thanh_cong) = $nam";
+
+        $result = $this->truyVan($sql);
+
+        $giaVon = mysqli_fetch_assoc($result);
+
+        $loiNhuan = null;
+
+        // Chỉ tính lợi nhuận khi có đầy đủ giá vốn
+        if ($giaVon['thieu_gia_von'] == 0) {
+
+            $loiNhuan = $doanhThu['doanh_thu']
+                        - $giaVon['tong_gia_von'];
+        }
+
+        return [
+            'doanh_thu' => $doanhThu['doanh_thu'],
+            'tong_gia_von' => $giaVon['tong_gia_von'],
+            'loi_nhuan' => $loiNhuan,
+            'thieu_gia_von' => $giaVon['thieu_gia_von']
+        ];
+    }
 }

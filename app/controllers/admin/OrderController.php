@@ -185,10 +185,19 @@ class AdminOrderController extends Controller
         $doanhThuTheoThang =
             $order->thongKeDoanhThuTheoThang($nam);
 
+        // Thống kê sản phẩm bán chạy
+        $sanPhamBanChay =
+            $order->thongKeSanPhamBanChay($nam);
+
+        // Thống kê lợi nhuận
+        $loiNhuan = $order->thongKeLoiNhuan($nam);
+
         $this->view('admin/orders/statistics', [
             'thongKe' => $thongKe,
             'doanhThuTheoThang' => $doanhThuTheoThang,
-            'nam' => $nam
+            'nam' => $nam,
+            'sanPhamBanChay' => $sanPhamBanChay,
+            'loiNhuan' => $loiNhuan
         ]);
     }
 }
