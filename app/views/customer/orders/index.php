@@ -65,6 +65,23 @@
 
     <?php
 
+    if (isset($_SESSION['thong_bao_don_hang'])) {
+
+        echo '<p style="color: blue;">';
+
+        echo htmlspecialchars(
+            $_SESSION['thong_bao_don_hang']
+        );
+
+        echo '</p>';
+
+        unset($_SESSION['thong_bao_don_hang']);
+    }
+
+    ?>
+
+    <?php
+
     $danhSachDonHang = $data['danhSachDonHang'];
 
     // Việt hóa trạng thái đơn hàng
