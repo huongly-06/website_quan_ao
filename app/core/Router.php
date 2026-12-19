@@ -7,12 +7,12 @@ class Router
         switch ($page) {
 
             case 'trangchu':
-                echo "Trang chủ FashionStore";
-                break;
+                header("Location: ../app/controllers/customer/HomeController.php");
+                exit;
 
             case 'sanpham':
-                echo "Danh sách sản phẩm";
-                break;
+            header("Location: ../app/controllers/customer/ProductController.php");
+            exit;
 
             case 'giohang':
                 require_once __DIR__ .
