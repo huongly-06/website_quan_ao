@@ -895,4 +895,36 @@ class Order extends Model
             $this->truyVan($sql);
         }
     }
+
+    public function layLichSuTrangThai(
+        $maDonHang,
+        $maNguoiDung = null
+    ) {
+        $maDonHang = (int)$maDonHang;
+
+        $sql = "SELECT ls.ma_lich_su,
+                    ls.trang_thai_cu,
+                    ls.trang_thai_moi,
+                    ls.ghi_chu,
+                    ls.ngay_thay_doi,
+                    nd.ho_ten AS nguoi_thuc_hien
+                FROM lich_su_trang_thai_don_hang ls
+                JOIN don_hang dh
+                    ON ls.ma_don_hang = dh.ma_don_hang
+                LEFT JOIN nguoi_dung nd
+                    ON ls.nguoi_thay_doi = nd.ma_nguoi_dung
+                WHERE ls.ma_don_hang = $maDonHang";
+
+        // Kiểm tra quyền sở hữu đối với khách hàng
+        if ($maNguoiDung !== null) {
+            $maNguoiDung = (int)$maNguoiDung;
+
+            $sql .= " AND dh.ma_nguoi_dung = $maNguoiDung";
+        }
+
+        $sql .= " ORDER BY ls.ngay_thay_doi ASC,
+                        ls.ma_lich_su ASC";
+
+        return $this->layDanhSach($sql);
+    }
 }

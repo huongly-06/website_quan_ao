@@ -100,10 +100,15 @@ class AdminOrderController extends Controller
             $donHang['ma_nguoi_dung']
         );
 
+        $lichSuTrangThai = $order->layLichSuTrangThai(
+            $maDonHang
+        );
+
         // Truyền dữ liệu sang View
         $this->view('admin/orders/detail', [
             'donHang' => $donHang,
-            'chiTiet' => $chiTiet
+            'chiTiet' => $chiTiet,
+            'lichSuTrangThai' => $lichSuTrangThai
         ]);
     }
 

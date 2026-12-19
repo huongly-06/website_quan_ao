@@ -254,6 +254,11 @@ class OrderController extends Controller
             $maNguoiDung
         );
 
+        $lichSuTrangThai = $order->layLichSuTrangThai(
+            $maDonHang,
+            $maNguoiDung
+        );
+
         // Kiểm tra đơn hàng có tồn tại không
         if (!$donHang) {
             http_response_code(404);
@@ -271,7 +276,72 @@ class OrderController extends Controller
         // Truyền dữ liệu sang View
         $this->view('customer/orders/detail', [
             'donHang' => $donHang,
-            'chiTiet' => $chiTiet
+            'chiTiet' => $chiTiet,
+            'lichSuTrangThai' => $lichSuTrangThai
         ]);
+    }
+
+    public function huy($conn)
+    {
+        // Kiểm tra đăng nhập
+        if (!isset($_SESSION['ma_nguoi_dung'])) {
+            $this->redirect('index.php?page_layout=dangnhap');
+        }
+
+        // Chỉ nhận dữ liệu POST
+        if ($_SERVER['REQUEST_METHOD'] != 'POST') {
+            $this->redirect('index.php?page_layout=donhang');
+        }
+
+        // Kiểm tra mã bảo vệ biểu mẫu
+        if (!isset($_SESSION['csrf_token'], $_POST['csrf_token'])
+            || !is_string($_POST['csrf_token'])
+            || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+
+            http_response_code(403);
+            echo "Yêu cầu không hợp lệ";
+            return;
+        }
+
+        // Lấy mã người dùng
+        $maNguoiDung = $_SESSION['ma_nguoi_dung'];
+
+        // Nhận mã đơn hàng
+        $maDonHang = filter_var(
+            $_POST['ma_don_hang'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if ($maDonHang <= 0) {
+
+            $_SESSION['thong_bao_don_hang'] =
+                "Mã đơn hàng không hợp lệ";
+
+            $this->redirect('index.php?page_layout=donhang');
+        }
+
+        // Khởi tạo Model
+        $order = new Order($conn);
+
+        // Gọi chức năng hủy đơn hàng
+        $ketQua = $order->huyDonHang(
+            $maDonHang,
+            $maNguoiDung
+        );
+
+        // Xóa thông tin đặt hàng thành công cũ nếu đơn đã bị hủy
+        if ($ketQua['success']
+            && isset($_SESSION['don_hang_vua_dat'])
+            && $_SESSION['don_hang_vua_dat']['ma_don_hang']
+                == $maDonHang) {
+
+            unset($_SESSION['don_hang_vua_dat']);
+        }
+
+        // Lưu thông báo
+        $_SESSION['thong_bao_don_hang'] = $ketQua['message'];
+
+        // Quay lại danh sách đơn hàng
+        $this->redirect('index.php?page_layout=donhang');
     }
 }

@@ -390,6 +390,104 @@ $phuongThucThanhToan = [
 
     </div>
 
+    <h2>Lịch sử xử lý đơn hàng</h2>
+
+    <?php
+    $lichSuTrangThai = $data['lichSuTrangThai'] ?? [];
+
+    $tenTrangThaiLichSu = [
+        'pending' => 'Chờ xác nhận',
+        'confirmed' => 'Đã xác nhận',
+        'packing' => 'Đang đóng gói',
+        'shipping' => 'Đang giao hàng',
+        'delivered' => 'Đã giao hàng',
+        'cancelled' => 'Đã hủy',
+        'returned' => 'Đã trả hàng'
+    ];
+    ?>
+
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Trạng thái cũ</th>
+                <th>Trạng thái mới</th>
+                <th>Người thực hiện</th>
+                <th>Thời gian</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <?php if (empty($lichSuTrangThai)) { ?>
+
+                <tr>
+                    <td colspan="6">
+                        Chưa có lịch sử xử lý đơn hàng
+                    </td>
+                </tr>
+
+            <?php } else { ?>
+
+                <?php foreach ($lichSuTrangThai as $i => $ls) { ?>
+
+                    <tr>
+                        <td><?php echo $i + 1; ?></td>
+
+                        <td>
+                            <?php
+                            echo htmlspecialchars(
+                                $tenTrangThaiLichSu[
+                                    $ls['trang_thai_cu']
+                                ] ?? ($ls['trang_thai_cu'] ?? '-')
+                            );
+                            ?>
+                        </td>
+
+                        <td>
+                            <?php
+                            echo htmlspecialchars(
+                                $tenTrangThaiLichSu[
+                                    $ls['trang_thai_moi']
+                                ] ?? $ls['trang_thai_moi']
+                            );
+                            ?>
+                        </td>
+
+                        <td>
+                            <?php
+                            echo htmlspecialchars(
+                                $ls['nguoi_thuc_hien'] ?? 'Hệ thống'
+                            );
+                            ?>
+                        </td>
+
+                        <td>
+                            <?php
+                            echo date(
+                                'd/m/Y H:i',
+                                strtotime($ls['ngay_thay_doi'])
+                            );
+                            ?>
+                        </td>
+
+                        <td>
+                            <?php
+                            echo htmlspecialchars(
+                                $ls['ghi_chu'] ?? ''
+                            );
+                            ?>
+                        </td>
+                    </tr>
+
+                <?php } ?>
+
+            <?php } ?>
+
+        </tbody>
+    </table>
+
     <a href="index.php?page_layout=admin_donhang" class="btn">
         Quay lại quản lý đơn hàng
     </a>

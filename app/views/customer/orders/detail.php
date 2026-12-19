@@ -102,6 +102,62 @@ $phuongThucThanhToan = [
             border-radius: 5px;
             margin-top: 20px;
         }
+        .btn-huy {
+            background: #dc3545;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-huy:hover {
+            background: #bb2d3b;
+        }
+
+        .timeline {
+            margin: 25px 0;
+            padding-left: 22px;
+            border-left: 3px solid #ddd;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 22px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -31px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            background-color: #198754;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .timeline-content {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .timeline-content strong {
+            font-size: 16px;
+        }
+
+        .timeline-content p {
+            margin: 8px 0 0;
+            color: #666;
+            font-size: 14px;
+        }
     </style>
 
 </head>
@@ -319,9 +375,100 @@ $phuongThucThanhToan = [
 
     </div>
 
+    <h2>Tiến trình đơn hàng</h2>
+
+    <?php
+    $lichSuTrangThai = $data['lichSuTrangThai'] ?? [];
+
+    $tenTrangThaiLichSu = [
+        'pending' => 'Đặt hàng thành công',
+        'confirmed' => 'Đã xác nhận đơn hàng',
+        'packing' => 'Đang đóng gói',
+        'shipping' => 'Đang giao hàng',
+        'delivered' => 'Giao hàng thành công',
+        'cancelled' => 'Đơn hàng đã hủy',
+        'returned' => 'Đã trả hàng'
+    ];
+    ?>
+
+    <?php if (empty($lichSuTrangThai)) { ?>
+
+        <p>Chưa có lịch sử cập nhật đơn hàng.</p>
+
+    <?php } else { ?>
+
+        <div class="timeline">
+
+            <?php foreach ($lichSuTrangThai as $ls) { ?>
+
+                <div class="timeline-item">
+
+                    <div class="timeline-dot"></div>
+
+                    <div class="timeline-content">
+
+                        <strong>
+                            <?php
+                            echo htmlspecialchars(
+                                $tenTrangThaiLichSu[
+                                    $ls['trang_thai_moi']
+                                ] ?? $ls['trang_thai_moi']
+                            );
+                            ?>
+                        </strong>
+
+                        <p>
+                            <?php
+                            echo date(
+                                'd/m/Y H:i',
+                                strtotime($ls['ngay_thay_doi'])
+                            );
+                            ?>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            <?php } ?>
+
+        </div>
+
+    <?php } ?>
+
     <a href="index.php?page_layout=donhang" class="btn">
         Quay lại danh sách đơn hàng
     </a>
+
+    <?php
+
+    if ($donHang['trang_thai_don_hang'] == 'pending'
+        && $donHang['trang_thai_thanh_toan'] == 'unpaid'
+        && $donHang['phuong_thuc_thanh_toan'] == 'cod'
+        && $donHang['ngay_xuat_kho'] === null) {
+
+    ?>
+
+    <form action="index.php?page_layout=huy_donhang"
+        method="POST"
+        style="display: inline-block;"
+        onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này không?');">
+
+        <input type="hidden"
+            name="csrf_token"
+            value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
+        <input type="hidden"
+            name="ma_don_hang"
+            value="<?php echo $donHang['ma_don_hang']; ?>">
+
+        <button type="submit" class="btn-huy">
+            Hủy đơn hàng
+        </button>
+
+    </form>
+
+    <?php } ?>
 
 </div>
 
