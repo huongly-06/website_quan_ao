@@ -412,8 +412,15 @@ $phuongThucThanhToan = [
 
     } elseif ($trangThaiHienTai == 'packing') {
 
-        $trangThaiTiepTheo = 'shipping';
-        $tenNut = 'Xuất kho và giao hàng';
+    $trangThaiTiepTheo = 'shipping';
+    $tenNut = 'Xuất kho và giao hàng';
+
+    } elseif ($trangThaiHienTai == 'shipping'
+        && $donHang['phuong_thuc_thanh_toan'] == 'cod'
+        && $donHang['trang_thai_thanh_toan'] == 'unpaid') {
+
+        $trangThaiTiepTheo = 'delivered';
+        $tenNut = 'Xác nhận đã giao hàng và thu tiền COD';
     }
     ?>
 
@@ -422,7 +429,11 @@ $phuongThucThanhToan = [
         <form action="index.php?page_layout=admin_capnhat_trangthai"
             method="POST"
             style="display: inline-block;"
-            onsubmit="return confirm('Bạn có chắc muốn cập nhật trạng thái?');">
+            onsubmit="return confirm(
+                '<?php echo $trangThaiTiepTheo == "delivered"
+                    ? "Bạn xác nhận đã giao hàng và thu đủ tiền COD?"
+                    : "Bạn có chắc muốn cập nhật trạng thái?"; ?>'
+            );"
 
             <input type="hidden"
                 name="csrf_token"

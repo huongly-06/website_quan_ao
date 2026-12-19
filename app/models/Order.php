@@ -618,10 +618,13 @@ class Order extends Model
         try {
             // Lấy thông tin đơn hàng
             $sql = "SELECT trang_thai_don_hang,
-                        ngay_xuat_kho
-                    FROM don_hang
-                    WHERE ma_don_hang = $maDonHang
-                    FOR UPDATE";
+                    trang_thai_thanh_toan,
+                    phuong_thuc_thanh_toan,
+                    tong_thanh_toan,
+                    ngay_xuat_kho
+                FROM don_hang
+                WHERE ma_don_hang = $maDonHang
+                FOR UPDATE";
 
             $result = $this->truyVan($sql);
             $donHang = mysqli_fetch_assoc($result);
@@ -631,6 +634,13 @@ class Order extends Model
             }
 
             $trangThaiCu = $donHang['trang_thai_don_hang'];
+            if (in_array($trangThaiCu, [
+                    'pending', 'confirmed', 'packing'
+                ])
+                && $donHang['ngay_xuat_kho'] !== null) {
+
+                throw new Exception('Đơn hàng đã xuất kho');
+            }
 
             // Kiểm tra trạng thái hợp lệ
             if ($trangThaiCu == 'pending'
@@ -667,14 +677,83 @@ class Order extends Model
                         SET trang_thai_don_hang = 'shipping',
                             ngay_xuat_kho = NOW()
                         WHERE ma_don_hang = $maDonHang";
+            } elseif ($trangThaiCu == 'shipping'
+                && $trangThaiMoi == 'delivered') 
+            {
+                // Kiểm tra đơn hàng đã xuất kho
+                if ($donHang['ngay_xuat_kho'] === null) {
+                    throw new Exception('Đơn hàng chưa xuất kho');
+                }
+
+                // Chỉ xử lý thanh toán COD
+                if ($donHang['phuong_thuc_thanh_toan'] != 'cod') {
+                    throw new Exception(
+                        'Đơn hàng không sử dụng thanh toán COD'
+                    );
+                }
+
+                // Kiểm tra trạng thái thanh toán
+                if ($donHang['trang_thai_thanh_toan'] != 'unpaid') {
+                    throw new Exception(
+                        'Trạng thái thanh toán không hợp lệ'
+                    );
+                }
+
+                // Kiểm tra giao dịch đã tồn tại hay chưa
+                $sql = "SELECT ma_thanh_toan
+                        FROM thanh_toan
+                        WHERE ma_don_hang = $maDonHang
+                        AND loai_giao_dich = 'charge'
+                        AND trang_thai IN ('pending', 'success')";
+
+                $result = $this->truyVan($sql);
+
+                if (mysqli_num_rows($result) > 0) {
+                    throw new Exception(
+                        'Đơn hàng đã có giao dịch thanh toán'
+                    );
+                }
+
+                // Tạo mã giao dịch COD
+                $maGiaoDich = 'COD-DH' . $maDonHang;
+
+                // Lưu giao dịch thanh toán
+                $sql = "INSERT INTO thanh_toan
+                        (
+                            ma_don_hang,
+                            ma_giao_dich,
+                            loai_giao_dich,
+                            phuong_thuc,
+                            so_tien,
+                            trang_thai,
+                            ngay_hoan_thanh,
+                            ghi_chu
+                        )
+                        SELECT ma_don_hang,
+                            '$maGiaoDich',
+                            'charge',
+                            'cod',
+                            tong_thanh_toan,
+                            'success',
+                            NOW(),
+                            'Đã thu tiền khi giao hàng'
+                        FROM don_hang
+                        WHERE ma_don_hang = $maDonHang";
+
+                $this->truyVan($sql);
+
+                $ghiChu = 'Đã giao hàng và thu tiền COD';
+
+                // Cập nhật đơn hàng
+                $sql = "UPDATE don_hang
+                        SET trang_thai_don_hang = 'delivered',
+                            trang_thai_thanh_toan = 'paid',
+                            ngay_giao_thanh_cong = NOW()
+                        WHERE ma_don_hang = $maDonHang";
             } else {
                 throw new Exception(
                     'Không thể chuyển sang trạng thái này'
                 );
-            }
-
-            if ($donHang['ngay_xuat_kho'] !== null) {
-                throw new Exception('Đơn hàng đã xuất kho');
             }
 
             // Cập nhật trạng thái đơn hàng
