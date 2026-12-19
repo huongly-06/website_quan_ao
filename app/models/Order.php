@@ -389,4 +389,203 @@ class Order extends Model
 
         return $this->layDanhSach($sql);
     }
+
+    public function huyDonHang($maDonHang, $maNguoiDung)
+    {
+        $maDonHang = (int)$maDonHang;
+        $maNguoiDung = (int)$maNguoiDung;
+
+        if ($maDonHang <= 0 || $maNguoiDung <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Dữ liệu không hợp lệ'
+            ];
+        }
+
+        try {
+
+            // Bắt đầu Transaction
+            if (!mysqli_begin_transaction($this->conn)) {
+                throw new Exception("Lỗi bắt đầu giao dịch");
+            }
+
+            // Bước 1: Kiểm tra đơn hàng
+            $sql = "SELECT *
+                    FROM don_hang
+                    WHERE ma_don_hang = $maDonHang
+                    AND ma_nguoi_dung = $maNguoiDung
+                    FOR UPDATE";
+
+            $result = $this->truyVan($sql);
+
+            $donHang = mysqli_fetch_assoc($result);
+
+            if (!$donHang) {
+
+                mysqli_rollback($this->conn);
+
+                return [
+                    'success' => false,
+                    'message' => 'Không tìm thấy đơn hàng'
+                ];
+            }
+
+            // Bước 2: Kiểm tra điều kiện hủy
+            if ($donHang['trang_thai_don_hang'] != 'pending'
+                || $donHang['trang_thai_thanh_toan'] != 'unpaid'
+                || $donHang['phuong_thuc_thanh_toan'] != 'cod'
+                || $donHang['ngay_xuat_kho'] !== null) {
+
+                mysqli_rollback($this->conn);
+
+                return [
+                    'success' => false,
+                    'message' => 'Đơn hàng không đủ điều kiện hủy'
+                ];
+            }
+
+            // Bước 3: Đếm số dòng chi tiết đơn hàng
+            $sql = "SELECT COUNT(*) AS so_dong
+                    FROM chi_tiet_don_hang
+                    WHERE ma_don_hang = $maDonHang";
+
+            $result = $this->truyVan($sql);
+
+            $row = mysqli_fetch_assoc($result);
+
+            $soDong = (int)$row['so_dong'];
+
+            if ($soDong == 0) {
+                throw new Exception("Đơn hàng không có sản phẩm");
+            }
+
+            // Bước 4: Giải phóng số lượng hàng đã giữ
+            $sql = "UPDATE bien_the_san_pham bt
+
+                    JOIN chi_tiet_don_hang ct
+                        ON bt.ma_bien_the = ct.ma_bien_the
+
+                    SET bt.so_luong_giu =
+                        bt.so_luong_giu - ct.so_luong
+
+                    WHERE ct.ma_don_hang = $maDonHang
+
+                    AND bt.so_luong_giu >= ct.so_luong";
+
+            $this->truyVan($sql);
+
+            if (mysqli_affected_rows($this->conn) != $soDong) {
+                throw new Exception("Lỗi giải phóng hàng trong kho");
+            }
+
+            // Bước 5: Cập nhật trạng thái đơn hàng
+            $sql = "UPDATE don_hang
+
+                    SET trang_thai_don_hang = 'cancelled',
+                        ngay_huy = NOW()
+
+                    WHERE ma_don_hang = $maDonHang
+                    AND ma_nguoi_dung = $maNguoiDung
+                    AND trang_thai_don_hang = 'pending'";
+
+            $this->truyVan($sql);
+
+            if (mysqli_affected_rows($this->conn) != 1) {
+                throw new Exception("Lỗi cập nhật trạng thái");
+            }
+
+            // Bước 6: Giải phóng lượt sử dụng mã giảm giá nếu có
+            $sql = "UPDATE lich_su_su_dung_ma
+
+                    SET trang_thai = 'released'
+
+                    WHERE ma_don_hang = $maDonHang
+                    AND trang_thai = 'reserved'";
+
+            $this->truyVan($sql);
+
+            // Bước 7: Ghi lịch sử trạng thái
+            $sql = "INSERT INTO lich_su_trang_thai_don_hang (
+                        ma_don_hang,
+                        trang_thai_cu,
+                        trang_thai_moi,
+                        nguoi_thay_doi,
+                        ghi_chu
+                    )
+
+                    VALUES (
+                        $maDonHang,
+                        'pending',
+                        'cancelled',
+                        $maNguoiDung,
+                        'Khách hàng hủy đơn hàng'
+                    )";
+
+            $this->truyVan($sql);
+
+            // Lưu toàn bộ thay đổi
+            if (!mysqli_commit($this->conn)) {
+                throw new Exception("Lỗi lưu giao dịch");
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Hủy đơn hàng thành công'
+            ];
+
+        } catch (Throwable $e) {
+
+            mysqli_rollback($this->conn);
+
+            return [
+                'success' => false,
+                'message' => 'Hủy đơn hàng thất bại'
+            ];
+        }
+    }
+
+    // Lấy toàn bộ danh sách đơn hàng
+    public function layTatCaDonHang()
+    {
+        $sql = "SELECT
+                    dh.ma_don_hang,
+                    dh.ma_tra_cuu,
+                    nd.ho_ten,
+                    dh.ngay_dat_hang,
+                    dh.tong_thanh_toan,
+                    dh.phuong_thuc_thanh_toan,
+                    dh.trang_thai_thanh_toan,
+                    dh.trang_thai_don_hang
+
+                FROM don_hang dh
+
+                JOIN nguoi_dung nd
+                    ON dh.ma_nguoi_dung = nd.ma_nguoi_dung
+
+                ORDER BY dh.ngay_dat_hang DESC,
+                        dh.ma_don_hang DESC";
+
+        return $this->layDanhSach($sql);
+    }
+
+    // Admin lấy thông tin chi tiết đơn hàng
+    public function layDonHangAdmin($maDonHang)
+    {
+        $maDonHang = (int)$maDonHang;
+
+        $sql = "SELECT
+                    dh.*,
+                    nd.ho_ten AS ho_ten_khach_hang
+
+                FROM don_hang dh
+
+                JOIN nguoi_dung nd
+                    ON dh.ma_nguoi_dung = nd.ma_nguoi_dung
+
+                WHERE dh.ma_don_hang = $maDonHang";
+
+        $result = $this->truyVan($sql);
+
+        return mysqli_fetch_assoc($result);
+    }
 }

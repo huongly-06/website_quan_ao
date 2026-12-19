@@ -98,6 +98,30 @@ class Router
                 $controller->chiTiet($conn);
                 break;
 
+            case 'huy_donhang':
+                require_once __DIR__ .
+                    '/../controllers/customer/OrderController.php';
+
+                $controller = new OrderController();
+                $controller->huy($conn);
+                break;
+
+            case 'admin_donhang':
+                require_once __DIR__ .
+                    '/../controllers/admin/OrderController.php';
+
+                $controller = new AdminOrderController();
+                $controller->index($conn);
+                break;
+
+            case 'admin_chitiet_donhang':
+                require_once __DIR__ .
+                    '/../controllers/admin/OrderController.php';
+
+                $controller = new AdminOrderController();
+                $controller->chiTiet($conn);
+                break;
+
             default:
                 http_response_code(404);
                 echo "Không tìm thấy trang";
