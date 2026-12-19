@@ -1,5 +1,21 @@
 <?php
 $thongKe = $data['thongKe'];
+
+$doanhThuTheoThang = $data['doanhThuTheoThang'];
+
+$nam = $data['nam'];
+
+$tongDoanhThuNam = 0;
+$doanhThuCaoNhat = 0;
+
+foreach ($doanhThuTheoThang as $item) {
+
+    $tongDoanhThuNam += $item['doanh_thu'];
+
+    if ($item['doanh_thu'] > $doanhThuCaoNhat) {
+        $doanhThuCaoNhat = $item['doanh_thu'];
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -76,6 +92,73 @@ $thongKe = $data['thongKe'];
             text-decoration: none;
             border-radius: 5px;
         }
+
+        .monthly-statistics {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .filter-year {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .filter-year input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100px;
+        }
+
+        .filter-year button {
+            background: #222;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .monthly-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .monthly-table th,
+        .monthly-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .monthly-table th {
+            background: #222;
+            color: white;
+        }
+
+        .monthly-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .bar-background {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: #198754;
+            border-radius: 4px;
+        }
     </style>
 </head>
 
@@ -135,6 +218,103 @@ $thongKe = $data['thongKe'];
                 ?> đ
             </p>
         </div>
+
+    </div>
+
+    <div class="monthly-statistics">
+
+        <h2>Thống kê theo tháng</h2>
+
+        <form method="GET" action="index.php"
+            class="filter-year">
+
+            <input type="hidden"
+                name="page_layout"
+                value="admin_thongke">
+
+            <label>Chọn năm:</label>
+
+            <input type="number"
+                name="nam"
+                min="2000"
+                max="2100"
+                value="<?php echo $nam; ?>"
+                required>
+
+            <button type="submit">Thống kê</button>
+
+        </form>
+
+        <h3>
+            Tổng tiền COD đã thu năm <?php echo $nam; ?>:
+
+            <span class="green">
+                <?php
+                echo number_format(
+                    $tongDoanhThuNam, 0, ',', '.'
+                );
+                ?> đ
+            </span>
+        </h3>
+
+        <table class="monthly-table">
+
+            <thead>
+                <tr>
+                    <th>Tháng</th>
+                    <th>Số đơn đã thu tiền</th>
+                    <th>Tổng tiền COD đã thu</th>
+                    <th>Biểu đồ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php foreach ($doanhThuTheoThang as $item) { ?>
+
+                    <?php
+                    $phanTram = 0;
+
+                    if ($doanhThuCaoNhat > 0) {
+                        $phanTram =
+                            $item['doanh_thu']
+                            / $doanhThuCaoNhat * 100;
+                    }
+                    ?>
+
+                    <tr>
+                        <td>
+                            Tháng <?php echo $item['thang']; ?>
+                        </td>
+
+                        <td>
+                            <?php echo $item['so_don_hang']; ?>
+                        </td>
+
+                        <td>
+                            <?php
+                            echo number_format(
+                                $item['doanh_thu'], 0, ',', '.'
+                            );
+                            ?> đ
+                        </td>
+
+                        <td>
+                            <div class="bar-background">
+
+                                <div class="bar-fill"
+                                    style="width: <?php echo $phanTram; ?>%;">
+                                </div>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                <?php } ?>
+
+            </tbody>
+
+        </table>
 
     </div>
 

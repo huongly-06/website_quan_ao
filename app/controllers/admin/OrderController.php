@@ -166,12 +166,29 @@ class AdminOrderController extends Controller
     {
         $this->kiemTraAdmin($conn);
 
+        $nam = filter_input(
+            INPUT_GET,
+            'nam',
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$nam || $nam < 2000 || $nam > 2100) {
+            $nam = (int)date('Y');
+        }
+
         $order = new Order($conn);
 
+        // Thống kê tổng quan
         $thongKe = $order->thongKeTongQuan();
 
+        // Thống kê theo tháng
+        $doanhThuTheoThang =
+            $order->thongKeDoanhThuTheoThang($nam);
+
         $this->view('admin/orders/statistics', [
-            'thongKe' => $thongKe
+            'thongKe' => $thongKe,
+            'doanhThuTheoThang' => $doanhThuTheoThang,
+            'nam' => $nam
         ]);
     }
 }

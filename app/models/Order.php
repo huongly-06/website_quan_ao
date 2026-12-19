@@ -985,4 +985,44 @@ class Order extends Model
 
         return $thongKe;
     }
+
+    public function thongKeDoanhThuTheoThang($nam)
+    {
+        $nam = (int)$nam;
+
+        $sql = "SELECT
+                    MONTH(ngay_hoan_thanh) AS thang,
+                    COUNT(DISTINCT ma_don_hang) AS so_don_hang,
+                    SUM(so_tien) AS doanh_thu
+                FROM thanh_toan
+                WHERE loai_giao_dich = 'charge'
+                AND phuong_thuc = 'cod'
+                AND trang_thai = 'success'
+                AND YEAR(ngay_hoan_thanh) = $nam
+                GROUP BY MONTH(ngay_hoan_thanh)
+                ORDER BY thang ASC";
+
+        $result = $this->truyVan($sql);
+
+        $thongKe = [];
+
+        // Khởi tạo dữ liệu cho 12 tháng
+        for ($i = 1; $i <= 12; $i++) {
+            $thongKe[$i] = [
+                'thang' => $i,
+                'so_don_hang' => 0,
+                'doanh_thu' => 0
+            ];
+        }
+
+        // Gán dữ liệu thực tế từ CSDL
+        while ($row = mysqli_fetch_assoc($result)) {
+
+            $thang = (int)$row['thang'];
+
+            $thongKe[$thang] = $row;
+        }
+
+        return $thongKe;
+    }
 }
